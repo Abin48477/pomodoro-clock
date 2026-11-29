@@ -264,7 +264,7 @@
     <script>
         (() => {
             const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3', base = {mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4, session: 1, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false};
-            let s = {...base}; const $ = id => document.getElementById(id);
+            let s = {...base}, lastSettings = null; const $ = id => document.getElementById(id);
             const read = () => {try {return JSON.parse(localStorage.getItem(SK)) || null} catch (e) {return null} };
             function send(action, extra = {}) {localStorage.setItem(CK, JSON.stringify({action, ...extra, stamp: Date.now()}))}
             function fmt(n) {n = Math.max(0, n); let h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), x = n % 60; return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`}
@@ -272,8 +272,13 @@
                 let rem = s.running && s.endAt ? Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) : s.remaining;
                 $('time').textContent = fmt(rem); $('mode').textContent = s.mode === 'focus' ? 'FOCUS' : s.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK';
                 $('session').textContent = `Session ${s.session} · ${s.running ? 'Running' : 'Paused'}`; $('start').textContent = s.running ? 'Ⅱ PAUSE' : '▶ START'; $('connection').textContent = 'SYNCED';
-                $('focus').value = s.focusMin; $('short').value = s.shortMin; $('long').value = s.longMin; $('every').value = s.longEvery;
-                $('autoSwitch').checked = s.autoSwitch; $('autoStart').checked = s.autoStart
+                if (!lastSettings || s.focusMin !== lastSettings.focusMin) $('focus').value = s.focusMin;
+                if (!lastSettings || s.shortMin !== lastSettings.shortMin) $('short').value = s.shortMin;
+                if (!lastSettings || s.longMin !== lastSettings.longMin) $('long').value = s.longMin;
+                if (!lastSettings || s.longEvery !== lastSettings.longEvery) $('every').value = s.longEvery;
+                if (!lastSettings || s.autoSwitch !== lastSettings.autoSwitch) $('autoSwitch').checked = s.autoSwitch;
+                if (!lastSettings || s.autoStart !== lastSettings.autoStart) $('autoStart').checked = s.autoStart;
+                lastSettings = {focusMin: s.focusMin, shortMin: s.shortMin, longMin: s.longMin, longEvery: s.longEvery, autoSwitch: s.autoSwitch, autoStart: s.autoStart};
             }
             function apply() {
                 let a = {focusMin: +$('focus').value, shortMin: +$('short').value, longMin: +$('long').value, longEvery: +$('every').value, autoSwitch: $('autoSwitch').checked, autoStart: $('autoStart').checked};
