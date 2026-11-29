@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050817">
+  <title>Premium 3D Pomodoro Clock — OBS</title>
+  <style>
+    :root {
+      --cyan: #59efff;
+      --cyan-soft: rgba(89, 239, 255, .22);
+      --purple: #c778ff;
+      --gold: #f6d99a;
+      --gold-deep: #9b642b;
+      --ink: #050817;
+      --face: #0b1024;
+      --muted: #aab5d2;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: #f5f5ff
+    }
+
+    .viewport {
+      width: min(94vw, 94vh, 880px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      perspective: 1550px;
+      perspective-origin: 50% 45%
+    }
+
+    .clock-assembly {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: showcaseTilt 13s ease-in-out infinite;
+      will-change: transform
+    }
+
+    .shadow-deck,
+    .sidewall,
+    .rear-bezel {
+      position: absolute;
+      border-radius: 50%;
+      transform-style: preserve-3d;
+      pointer-events: none
+    }
+
+    .shadow-deck {
+      inset: 4.5%;
+      transform: translateZ(-58px) translateY(25px);
+      background: radial-gradient(ellipse at 48% 35%, #293453 0%, #10182b 48%, #040714 78%);
+      border: 3px solid #59442e;
+      box-shadow: 0 40px 55px rgba(0, 0, 0, .65), 0 18px 25px rgba(0, 0, 0, .5)
+    }
+
+    .sidewall {
+      inset: 2.2%;
+      transform: translateZ(-38px) translateY(17px);
+      background: conic-gradient(from 10deg, #503014, #ffeab0 8%, #8d5924 17%, #fff0bf 29%, #4f2d16 42%, #d9aa65 55%, #56351d 69%, #ffe6a2 82%, #6e431f 93%, #503014);
+      box-shadow: 0 24px 38px rgba(0, 0, 0, .58), inset 0 0 0 8px rgba(29, 17, 9, .65), inset 0 0 0 12px rgba(255, 225, 161, .4)
+    }
+
+    .rear-bezel {
+      inset: 1.2%;
+      transform: translateZ(-19px) translateY(9px);
+      background: conic-gradient(from 180deg, #261b32, #8e5a2d, #fff0b5, #6a3e27, #20152e, #b37b42, #fff0bd, #39233a, #261b32);
+      box-shadow: 0 18px 28px rgba(0, 0, 0, .45), inset 0 0 0 5px rgba(10, 10, 25, .8)
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(7px);
+      transform-style: preserve-3d
+    }
+
+    .clock-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .34))
+    }
+
+    .status {
+      position: absolute;
+      z-index: 2;
+      top: 16.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      text-align: center;
+      color: #e8e4ff;
+      font-size: clamp(9px, 1.2vw, 13px);
+      letter-spacing: .24em;
+      font-weight: 700;
+      text-shadow: 0 0 12px rgba(185, 103, 255, .9);
+      white-space: nowrap
+    }
+
+    .timer {
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+      font-size: 112px;
+      letter-spacing: -5px;
+      fill: var(--cyan);
+      filter: url(#cyanGlow);
+      font-variant-numeric: tabular-nums
+    }
+
+    .pomodoro {
+      font-size: 29px;
+      letter-spacing: 5px;
+      font-weight: 700;
+      fill: #ffe9b8
+    }
+
+    .session {
+      font-size: 23px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      fill: #e6c5ff
+    }
+
+    .subline {
+      font-size: 14px;
+      letter-spacing: 2px;
+      font-weight: 600;
+      fill: #9eaccd
+    }
+
+    .tick {
+      stroke: #f5dfb1;
+      stroke-width: 3;
+      stroke-linecap: round;
+      opacity: .8
+    }
+
+    .tick.major {
+      stroke: #d9aaff;
+      stroke-width: 5
+    }
+
+    .progress-track {
+      fill: none;
+      stroke: rgba(129, 157, 198, .15);
+      stroke-width: 8
+    }
+
+    .progress {
+      fill: none;
+      stroke: url(#progressGradient);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 450px 440px;
+      filter: url(#softGlow);
+      transition: stroke-dashoffset .35s linear
+    }
+
+    .rotor {
+      transform-origin: 450px 440px;
+      animation: rotate 34s linear infinite
+    }
+
+    .pulse {
+      animation: pulse 4s ease-in-out infinite
+    }
+
+    @keyframes rotate {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: .55
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    @keyframes showcaseTilt {
+
+      0%,
+      100% {
+        transform: rotateX(7deg) rotateY(-9deg) rotateZ(-.4deg) translateY(0)
+      }
+
+      25% {
+        transform: rotateX(4deg) rotateY(-2deg) rotateZ(.25deg) translateY(-5px)
+      }
+
+      50% {
+        transform: rotateX(6deg) rotateY(9deg) rotateZ(.4deg) translateY(-2px)
+      }
+
+      75% {
+        transform: rotateX(9deg) rotateY(2deg) rotateZ(-.2deg) translateY(-6px)
+      }
+    }
+
+    .completion-flash {
+      animation: completeFlash .9s ease-in-out 2
+    }
+
+    @keyframes completeFlash {
+
+      0%,
+      100% {
+        filter: none
+      }
+
+      50% {
+        filter: drop-shadow(0 0 24px #fff) drop-shadow(0 0 30px var(--cyan))
+      }
+    }
+
+    .glass-glint {
+      position: absolute;
+      inset: 4.7%;
+      z-index: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translateZ(12px);
+      clip-path: circle(49.2% at 50% 48.9%);
+      background: linear-gradient(132deg, rgba(255, 255, 255, .15) 0%, rgba(255, 255, 255, .045) 12%, transparent 32%, transparent 73%, rgba(89, 239, 255, .035) 100%);
+      mix-blend-mode: screen
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      .clock-assembly,
+      .rotor {
+        animation: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="viewport" aria-label="Premium three-dimensional Pomodoro clock">
+    <div class="clock-assembly" id="clockAssembly">
+      <div class="shadow-deck"></div>
+      <div class="sidewall"></div>
+      <div class="rear-bezel"></div>
+      <section class="stage" id="stage" aria-label="Pomodoro clock display">
+        <div class="status" id="status">READY TO FOCUS</div>
+        <svg class="clock-svg" viewBox="0 0 900 900" role="img" aria-label="Customizable Pomodoro timer">
+          <defs>
+            <radialGradient id="face" cx="48%" cy="42%" r="65%">
+              <stop offset="0" stop-color="#151d3b" />
+              <stop offset=".7" stop-color="#090f25" />
+              <stop offset="1" stop-color="#030611" />
+            </radialGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff4c9" />
+              <stop offset=".2" stop-color="#b8792c" />
+              <stop offset=".45" stop-color="#fff0b7" />
+              <stop offset=".7" stop-color="#87501e" />
+              <stop offset="1" stop-color="#ffe9ad" />
+            </linearGradient>
+            <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#55f4ff" />
+              <stop offset=".48" stop-color="#bb65ff" />
+              <stop offset="1" stop-color="#55f4ff" />
+            </linearGradient>
+            <linearGradient id="progressGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#58f2ff" />
+              <stop offset=".52" stop-color="#bd69ff" />
+              <stop offset="1" stop-color="#ffe1a0" />
+            </linearGradient>
+            <filter id="cyanGlow" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur stdDeviation="8" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="softGlow" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur stdDeviation="5" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <circle cx="450" cy="440" r="407" fill="#080b1b" stroke="url(#gold)" stroke-width="13" />
+          <circle cx="450" cy="440" r="391" fill="none" stroke="#5c347f" stroke-width="3" />
+          <circle cx="450" cy="440" r="366" fill="#10132b" stroke="url(#gold)" stroke-width="9" />
+          <circle cx="450" cy="440" r="342" fill="url(#face)" stroke="#b77c39" stroke-width="5" />
+          <circle cx="450" cy="440" r="326" fill="none" stroke="#f7d99b" stroke-width="2" opacity=".45" />
+          <g class="rotor">
+            <circle cx="450" cy="440" r="379" fill="none" stroke="#b75cff" stroke-width="7" stroke-dasharray="170 720"
+              stroke-dashoffset="40" stroke-linecap="round" filter="url(#softGlow)" />
+            <circle cx="450" cy="440" r="379" fill="none" stroke="#50edff" stroke-width="7" stroke-dasharray="175 720"
+              stroke-dashoffset="-385" stroke-linecap="round" filter="url(#softGlow)" />
+          </g>
+          <circle cx="450" cy="440" r="313" fill="none" stroke="url(#neon)" stroke-width="3" opacity=".55" />
+          <circle class="progress-track" cx="450" cy="440" r="330" />
+          <circle class="progress" id="progressRing" cx="450" cy="440" r="330" />
+          <g id="ticks"></g>
+          <g transform="translate(450 112)" fill="none" stroke="#ffe4a5" stroke-width="5" stroke-linejoin="round">
+            <path d="M-31 15 L-42 -13 L-15 1 L0 -25 L15 1 L42 -13 L31 15 Z" />
+            <path d="M-31 22 H31" />
+            <circle cx="-42" cy="-13" r="4" fill="#ffe4a5" />
+            <circle cx="0" cy="-25" r="4" fill="#ffe4a5" />
+            <circle cx="42" cy="-13" r="4" fill="#ffe4a5" />
+          </g>
+          <g class="decor">
+            <circle cx="190" cy="270" r="22" />
+            <path d="M190 252v36M172 270h36M177 257l26 26M203 257l-26 26" />
+            <circle cx="710" cy="270" r="22" />
+            <path d="M699 270l8 9 17-20" />
+            <circle cx="190" cy="610" r="22" />
+            <path d="M190 592v36M172 610h36M177 597l26 26M203 597l-26 26" />
+            <circle cx="710" cy="610" r="22" />
+            <path d="M699 610l8 9 17-20" />
+          </g>
+          <text x="450" y="300" text-anchor="middle" class="pomodoro">POMODORO</text>
+          <text id="timer" x="450" y="485" text-anchor="middle" class="timer">25:00</text>
+          <text id="session" x="450" y="555" text-anchor="middle" class="session">FOCUS SESSION</text>
+          <text id="sessionCount" x="450" y="600" text-anchor="middle" class="subline">POMODORO 01 · 0 COMPLETED</text>
+          <g fill="none" stroke="#f5d99e" stroke-width="4" stroke-linecap="round" opacity=".8">
+            <path d="M290 625 Q255 670 300 710 M610 625 Q645 670 600 710" />
+            <path d="M278 645l-25-2 M280 661l-24 7 M288 677l-19 15 M300 692l-10 20" />
+            <path d="M622 645l25-2 M620 661l24 7 M612 677l19 15 M600 692l10 20" />
+          </g>
+        </svg>
+        <div class="glass-glint"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const STATE_KEY = 'pomodoro_obs_state_v3';
+      const COMMAND_KEY = 'pomodoro_obs_command_v3';
+      const circumference = 2 * Math.PI * 330;
+      const defaults = {
+        mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4,
+        session: 1, completed: 0, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false
+      };
+      let state = {...defaults};
+      let lastCommand = localStorage.getItem(COMMAND_KEY);
+      let lastSavedSecond = -1;
+      let interval = null;
+      let completionHandled = false;
+      const $ = id => document.getElementById(id);
+      const progress = $('progressRing'), stage = $('stage'), status = $('status');
+
+      progress.style.strokeDasharray = String(circumference);
+
+      function readState() {
+        try {const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); if (saved) state = {...defaults, ...saved}} catch (_) { }
+      }
+      function secondsFor(mode = state.mode) {
+        const mins = mode === 'focus' ? state.focusMin : mode === 'long' ? state.longMin : state.shortMin;
+        return Math.max(1, Math.round(Number(mins) || 1) * 60);
+      }
+      function currentRemaining() {
+        return state.running && state.endAt !== null
+          ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000))
+          : Math.max(0, Number(state.remaining) || 0);
+      }
+      function saveState() {
+        state.remaining = currentRemaining();
+        try {localStorage.setItem(STATE_KEY, JSON.stringify(state))} catch (_) { }
+      }
+      function formatTime(seconds) {
+        seconds = Math.max(0, Math.ceil(seconds));
+        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+        const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
+        return h > 0 ? `${String(h).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+      function modeLabel() {
+        return state.mode === 'focus' ? 'FOCUS SESSION' : state.mode === 'short' ? 'SHORT BREAK' : 'LONG BREAK';
+      }
+      function render() {
+        const remaining = currentRemaining();
+        $('timer').textContent = formatTime(remaining);
+        $('session').textContent = modeLabel();
+        $('sessionCount').textContent = `POMODORO ${String(state.session).padStart(2, '0')} · ${state.completed} COMPLETED`;
+        const total = secondsFor(state.mode);
+        const ratio = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
+        progress.style.strokeDashoffset = String(circumference * (1 - ratio));
+      }
+      function stopInterval() {if (interval !== null) {clearInterval(interval); interval = null} }
+      function start() {
+        if (state.running) return;
+        if (state.remaining <= 0) state.remaining = secondsFor();
+        state.running = true; state.endAt = Date.now() + state.remaining * 1000;
+        status.textContent = state.mode === 'focus' ? 'STAY IN THE FLOW' : 'TAKE A BREATH';
+        completionHandled = false;
+        if (interval === null) interval = setInterval(tick, 200);
+        render(); saveState();
+      }
+      function pause() {
+        if (!state.running) return;
+        state.remaining = currentRemaining(); state.running = false; state.endAt = null;
+        stopInterval(); status.textContent = 'PAUSED'; render(); saveState();
+      }
+      function reset() {
+        state.running = false; state.endAt = null; stopInterval();
+        state.remaining = secondsFor(); completionHandled = false;
+        status.textContent = 'TIMER RESET'; render(); saveState();
+      }
+      function setMode(mode) {
+        if (!['focus', 'short', 'long'].includes(mode)) return;
+        state.mode = mode; state.running = false; state.endAt = null; stopInterval();
+        state.remaining = secondsFor(mode); completionHandled = false;
+        status.textContent = mode === 'focus' ? 'READY TO FOCUS' : 'TIME TO RECHARGE';
+        render(); saveState();
+      }
+      function nextMode() {
+        stopInterval();
+        if (state.mode === 'focus') {
+          state.completed = (Number(state.completed) || 0) + 1;
+          state.mode = (state.session % Math.max(1, state.longEvery) === 0) ? 'long' : 'short';
+        } else {
+          state.session = (Number(state.session) || 1) + 1;
+          state.mode = 'focus';
+        }
+        state.running = false; state.endAt = null; state.remaining = secondsFor(state.mode);
+        completionHandled = false;
+        status.textContent = state.mode === 'focus' ? 'READY FOR THE NEXT FOCUS' : 'TIME TO RECHARGE';
+        if (state.autoStart) {
+          state.running = true; state.endAt = Date.now() + state.remaining * 1000;
+          interval = setInterval(tick, 200);
+        }
+      }
+      function finish() {
+        if (completionHandled) return;
+        completionHandled = true; state.running = false; state.endAt = null; state.remaining = 0;
+        status.textContent = 'SESSION COMPLETE ✦';
+        stage.classList.remove('completion-flash'); void stage.offsetWidth; stage.classList.add('completion-flash');
+        if (state.autoSwitch) nextMode(); else stopInterval();
+        render(); saveState();
+      }
+      function tick() {
+        if (!state.running) return;
+        const remain = currentRemaining();
+        if (remain <= 0) {finish(); return }
+        render();
+        const sec = Math.floor(remain);
+        if (sec !== lastSavedSecond) {lastSavedSecond = sec; saveState()}
+      }
+      function applySettings(settings) {
+        if (!settings || typeof settings !== 'object') return;
+        ['focusMin', 'shortMin', 'longMin', 'longEvery'].forEach(k => {
+          if (Number.isFinite(Number(settings[k]))) state[k] = Math.max(1, Math.min(k === 'longEvery' ? 20 : 5940, Math.round(Number(settings[k]))));
+        });
+        ['autoSwitch', 'autoStart'].forEach(k => {if (typeof settings[k] === 'boolean') state[k] = settings[k]});
+        if (!state.running) state.remaining = secondsFor();
+        render(); saveState();
+      }
+      function handleCommand(command) {
+        if (!command || !command.action) return;
+        switch (command.action) {
+          case 'start': start(); break;
+          case 'pause': pause(); break;
+          case 'reset': reset(); break;
+          case 'skip':
+            nextMode(); render(); saveState();
+            break;
+          case 'mode': setMode(command.mode); break;
+          case 'settings': applySettings(command.settings); break;
+        }
+      }
+      function receiveCommand(raw) {
+        if (!raw || raw === lastCommand) return;
+        lastCommand = raw;
+        try {handleCommand(JSON.parse(raw))} catch (_) { }
+      }
+      window.addEventListener('storage', event => {
+        if (event.key === COMMAND_KEY) receiveCommand(event.newValue);
+        if (event.key === STATE_KEY) {
+          // The control dock reads this shared state; the clock remains the timer authority.
+          readState(); render();
+        }
+      });
+
+      readState();
+      if (state.running && state.endAt !== null && currentRemaining() <= 0) {
+        state.running = false; state.endAt = null; state.remaining = 0;
+      }
+      render();
+      if (state.running) {status.textContent = 'SESSION IN PROGRESS'; interval = setInterval(tick, 200)}
+      else if (state.remaining === 0) {status.textContent = 'SESSION COMPLETE ✦'}
+
+      // Polling is a fallback for browser-dock builds with inconsistent storage events.
+      setInterval(() => receiveCommand(localStorage.getItem(COMMAND_KEY)), 250);
+    })();
+  </script>
+</body>
+
+</html>
