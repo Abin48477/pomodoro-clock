@@ -23,6 +23,9 @@ SETUP
    Click Apply, then drag the dock beside Audio Mixer or Media Sources.
 6. Control the clock from the dock. The overlay shows the premium 3D clock only.
 
+AUTOMATION
+In the controls dock, enable both "Automatically switch sessions" and "Auto-start next session" to keep focus and break sessions running without manual input. These toggles apply immediately; timer duration changes still require APPLY SETTINGS.
+
 VISUAL DETAILS
 The clock keeps the original gold, cyan and purple premium design, with a layered metallic case, dimensional sidewall, glass sheen and subtle 3D perspective movement. The face stays readable during the slow angle changes.
 

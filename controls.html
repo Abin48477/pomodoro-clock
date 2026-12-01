@@ -252,6 +252,7 @@
             <label class="toggle">Automatically switch sessions <input id="autoSwitch" type="checkbox" checked></label>
             <label class="toggle">Auto-start next session <input id="autoStart" type="checkbox"></label>
         </div>
+        <p class="hint">Enable both options to switch and start each session automatically. Automation toggles apply immediately.</p>
     </section>
     <section class="card">
         <h2>Quick mode</h2>
@@ -285,6 +286,8 @@
                 if ([a.focusMin, a.shortMin, a.longMin, a.longEvery].some(v => !Number.isFinite(v) || v < 1)) {alert('Enter valid values of at least 1.'); return } send('settings', {settings: a})
             }
             $('start').onclick = () => send(s.running ? 'pause' : 'start'); $('reset').onclick = () => send('reset'); $('skip').onclick = () => send('skip'); $('apply').onclick = apply;
+            $('autoSwitch').onchange = () => send('settings', {settings: {autoSwitch: $('autoSwitch').checked}});
+            $('autoStart').onchange = () => send('settings', {settings: {autoStart: $('autoStart').checked}});
             $('focusMode').onclick = () => send('mode', {mode: 'focus'}); $('shortMode').onclick = () => send('mode', {mode: 'short'}); $('longMode').onclick = () => send('mode', {mode: 'long'});
             document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {let [f, sh, l] = b.dataset.preset.split(',').map(Number); $('focus').value = f; $('short').value = sh; $('long').value = l; apply()});
             window.addEventListener('storage', e => {if (e.key === SK) {let v = read(); if (v) {s = {...base, ...v}; render()} } });
