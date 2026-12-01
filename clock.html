@@ -118,6 +118,24 @@
       white-space: nowrap
     }
 
+    .sound-enable {
+      position: fixed;
+      z-index: 10;
+      top: 12px;
+      right: 12px;
+      border: 1px solid rgba(89, 239, 255, .55);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: rgba(5, 8, 23, .86);
+      color: #dffcff;
+      font: 700 12px/1.2 Segoe UI, Arial, sans-serif;
+      cursor: pointer
+    }
+
+    .sound-enable:hover {
+      background: rgba(18, 30, 55, .96)
+    }
+
     .timer {
       font-family: Arial, sans-serif;
       font-weight: 800;
@@ -356,6 +374,7 @@
       </section>
     </div>
   </main>
+  <button class="sound-enable" id="soundEnable" type="button" aria-pressed="false">🔔 Enable stream bell</button>
   <script>
     (() => {
       'use strict';
@@ -364,15 +383,18 @@
       const circumference = 2 * Math.PI * 330;
       const defaults = {
         mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4,
-        session: 1, completed: 0, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false
+        session: 1, completed: 0, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false,
+        completionAt: null
       };
       let state = {...defaults};
       let lastCommand = localStorage.getItem(COMMAND_KEY);
       let lastSavedSecond = -1;
       let interval = null;
       let completionHandled = false;
+      let lastCompletionAt = null, audioContext = null;
       const $ = id => document.getElementById(id);
       const progress = $('progressRing'), stage = $('stage'), status = $('status');
+      const soundEnable = $('soundEnable');
 
       progress.style.strokeDasharray = String(circumference);
 
@@ -410,6 +432,59 @@
         const ratio = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
         progress.style.strokeDashoffset = String(circumference * (1 - ratio));
       }
+      function playBell() {
+        if (!audioContext) return;
+        const play = () => {
+          if (audioContext.state !== 'running') {
+            soundEnable.textContent = '🔔 Stream bell suspended — click to enable';
+            return;
+          }
+          const now = audioContext.currentTime;
+          [880, 1174, 1568].forEach((frequency, index) => {
+            const start = now + index * 0.16, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+            oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(frequency, start);
+            gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.25);
+            oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(start); oscillator.stop(start + 1.3);
+          });
+        };
+        if (audioContext.state === 'running') play();
+        else audioContext.resume().then(play).catch(error => {
+          soundEnable.textContent = '🔔 Stream bell blocked — click to retry';
+          console.error('Could not play the stream completion bell.', error);
+        });
+      }
+      function checkForCompletionBell() {
+        if (state.completionAt !== null && state.completionAt !== lastCompletionAt) {
+          lastCompletionAt = state.completionAt;
+          playBell();
+        }
+      }
+      soundEnable.addEventListener('click', () => {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          soundEnable.textContent = '🔔 Stream bell unavailable';
+          return;
+        }
+        try {
+          if (!audioContext) audioContext = new AudioContextClass();
+          audioContext.resume().then(() => {
+            if (audioContext.state === 'running') {
+              soundEnable.textContent = '🔔 Stream bell enabled';
+              soundEnable.setAttribute('aria-pressed', 'true');
+            } else {
+              soundEnable.textContent = '🔔 Stream bell suspended — click to retry';
+              console.error('The stream audio context remains suspended.');
+            }
+          }).catch(error => {
+            soundEnable.textContent = '🔔 Stream bell blocked — click to retry';
+            console.error('Could not enable the stream completion bell.', error);
+          });
+        } catch (error) {
+          soundEnable.textContent = '🔔 Stream bell unavailable';
+          console.error('Could not create audio for the stream completion bell.', error);
+        }
+      });
       function stopInterval() {if (interval !== null) {clearInterval(interval); interval = null} }
       function start() {
         if (state.running) return;
@@ -457,6 +532,7 @@
       function finish() {
         if (completionHandled) return;
         completionHandled = true; state.running = false; state.endAt = null; state.remaining = 0;
+        state.completionAt = Date.now(); checkForCompletionBell();
         status.textContent = 'SESSION COMPLETE ✦';
         stage.classList.remove('completion-flash'); void stage.offsetWidth; stage.classList.add('completion-flash');
         if (state.autoSwitch) nextMode(); else stopInterval();
@@ -501,11 +577,12 @@
         if (event.key === COMMAND_KEY) receiveCommand(event.newValue);
         if (event.key === STATE_KEY) {
           // The control dock reads this shared state; the clock remains the timer authority.
-          readState(); render();
+          readState(); checkForCompletionBell(); render();
         }
       });
 
       readState();
+      lastCompletionAt = state.completionAt;
       if (state.running && state.endAt !== null && currentRemaining() <= 0) {
         state.running = false; state.endAt = null; state.remaining = 0;
       }

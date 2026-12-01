@@ -255,6 +255,10 @@
         <p class="hint">Enable both options to switch and start each session automatically. Automation toggles apply immediately.</p>
     </section>
     <section class="card">
+        <h2>Completion bell</h2>
+        <p class="hint" id="localBellStatus">The local completion bell unlocks when you press START.</p>
+    </section>
+    <section class="card">
         <h2>Quick mode</h2>
         <div class="buttons"><button class="cyan" id="focusMode">FOCUS</button><button
                 id="shortMode">SHORT</button><button class="purple" id="longMode">LONG</button></div>
@@ -264,10 +268,49 @@
     <div class="footer">CLOCK AND CONTROLS ARE SEPARATE</div>
     <script>
         (() => {
-            const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3', base = {mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4, session: 1, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false};
-            let s = {...base}, lastSettings = null; const $ = id => document.getElementById(id);
+            const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3', base = {mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4, session: 1, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false, completionAt: null};
+            let s = {...base}, lastSettings = null, lastCompletionAt = null, audioContext = null; const $ = id => document.getElementById(id);
             const read = () => {try {return JSON.parse(localStorage.getItem(SK)) || null} catch (e) {return null} };
             function send(action, extra = {}) {localStorage.setItem(CK, JSON.stringify({action, ...extra, stamp: Date.now()}))}
+            function unlockLocalBell() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {$('localBellStatus').textContent = 'Completion sound is not supported in this browser.'; return}
+                try {
+                    if (!audioContext) audioContext = new AudioContextClass();
+                    audioContext.resume().then(() => {
+                        $('localBellStatus').textContent = audioContext.state === 'running' ? 'Local completion bell is ready.' : 'Press START again to enable the local bell.';
+                        if (audioContext.state !== 'running') console.error('The local audio context remains suspended.');
+                    }).catch(error => {
+                        $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
+                        console.error('Could not enable the local completion bell.', error);
+                    });
+                } catch (error) {
+                    $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
+                    console.error('Could not create audio for the local completion bell.', error);
+                }
+            }
+            function ringBell() {
+                if (!audioContext) return;
+                const play = () => {
+                    if (audioContext.state !== 'running') {
+                        $('localBellStatus').textContent = 'Local bell is suspended. Press START to enable it.';
+                        return;
+                    }
+                    const now = audioContext.currentTime;
+                    [880, 1174, 1568].forEach((frequency, index) => {
+                        const start = now + index * 0.16, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+                        oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(frequency, start);
+                        gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.25);
+                        oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(start); oscillator.stop(start + 1.3);
+                    });
+                };
+                if (audioContext.state === 'running') play();
+                else audioContext.resume().then(play).catch(error => {
+                    $('localBellStatus').textContent = 'Local bell could not play. Press START to retry.';
+                    console.error('Could not play the local completion bell.', error);
+                });
+            }
             function fmt(n) {n = Math.max(0, n); let h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), x = n % 60; return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`}
             function render() {
                 let rem = s.running && s.endAt ? Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) : s.remaining;
@@ -281,21 +324,29 @@
                 if (!lastSettings || s.autoStart !== lastSettings.autoStart) $('autoStart').checked = s.autoStart;
                 lastSettings = {focusMin: s.focusMin, shortMin: s.shortMin, longMin: s.longMin, longEvery: s.longEvery, autoSwitch: s.autoSwitch, autoStart: s.autoStart};
             }
+            function receiveState(v) {
+                if (!v) return;
+                const next = {...base, ...v};
+                if (next.completionAt !== null && next.completionAt !== lastCompletionAt) ringBell();
+                lastCompletionAt = next.completionAt;
+                s = next; render();
+            }
             function apply() {
                 let a = {focusMin: +$('focus').value, shortMin: +$('short').value, longMin: +$('long').value, longEvery: +$('every').value, autoSwitch: $('autoSwitch').checked, autoStart: $('autoStart').checked};
                 if ([a.focusMin, a.shortMin, a.longMin, a.longEvery].some(v => !Number.isFinite(v) || v < 1)) {alert('Enter valid values of at least 1.'); return } send('settings', {settings: a})
             }
-            $('start').onclick = () => send(s.running ? 'pause' : 'start'); $('reset').onclick = () => send('reset'); $('skip').onclick = () => send('skip'); $('apply').onclick = apply;
+            $('start').onclick = () => {unlockLocalBell(); send(s.running ? 'pause' : 'start')}; $('reset').onclick = () => send('reset'); $('skip').onclick = () => send('skip'); $('apply').onclick = apply;
             $('autoSwitch').onchange = () => send('settings', {settings: {autoSwitch: $('autoSwitch').checked}});
             $('autoStart').onchange = () => send('settings', {settings: {autoStart: $('autoStart').checked}});
             $('focusMode').onclick = () => send('mode', {mode: 'focus'}); $('shortMode').onclick = () => send('mode', {mode: 'short'}); $('longMode').onclick = () => send('mode', {mode: 'long'});
             document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {let [f, sh, l] = b.dataset.preset.split(',').map(Number); $('focus').value = f; $('short').value = sh; $('long').value = l; apply()});
-            window.addEventListener('storage', e => {if (e.key === SK) {let v = read(); if (v) {s = {...base, ...v}; render()} } });
-            let v = read(); if (v) s = {...base, ...v}; else localStorage.setItem(SK, JSON.stringify(s)); render();
-            setInterval(() => {let x = read(); if (x) {s = {...base, ...x}; render()} }, 300);
+            window.addEventListener('storage', e => {if (e.key === SK) receiveState(read())});
+            let v = read(); if (v) s = {...base, ...v}; else localStorage.setItem(SK, JSON.stringify(s));
+            lastCompletionAt = s.completionAt; render();
+            setInterval(() => receiveState(read()), 300);
             document.addEventListener('keydown', e => {
                 if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return; let k = e.key.toLowerCase();
-                if (k === ' ') {e.preventDefault(); send(s.running ? 'pause' : 'start')} if (k === 'r') send('reset'); if (k === 'n') send('skip');
+                if (k === ' ') {e.preventDefault(); unlockLocalBell(); send(s.running ? 'pause' : 'start')} if (k === 'r') send('reset'); if (k === 'n') send('skip');
                 if (k === 'f') send('mode', {mode: 'focus'}); if (k === 'b') send('mode', {mode: 'short'}); if (k === 'l') send('mode', {mode: 'long'})
             });
         })();

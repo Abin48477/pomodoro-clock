@@ -16,6 +16,7 @@ SETUP
 4. In OBS, add a Browser Source:
    URL: http://127.0.0.1:8000/clock.html
    Width/Height: 900 x 900 (adjust to your overlay).
+   Enable "Control audio via OBS" to route the completion bell to the mixer.
    Turn OFF "Shutdown source when not visible".
 5. In OBS, go to View > Docks > Custom Browser Docks...
    Dock name: Pomodoro Controls
@@ -25,6 +26,9 @@ SETUP
 
 AUTOMATION
 In the controls dock, enable both "Automatically switch sessions" and "Auto-start next session" to keep focus and break sessions running without manual input. These toggles apply immediately; timer duration changes still require APPLY SETTINGS.
+
+COMPLETION BELL
+The controls dock rings locally when a timer completes; press START once to enable browser audio. For the stream, use OBS Browser Source > Interact and click "Enable stream bell" once after loading the clock. With "Control audio via OBS" enabled, both bells ring automatically when a focus or break session ends.
 
 VISUAL DETAILS
 The clock keeps the original gold, cyan and purple premium design, with a layered metallic case, dimensional sidewall, glass sheen and subtle 3D perspective movement. The face stays readable during the slow angle changes.
