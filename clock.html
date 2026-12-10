@@ -384,7 +384,7 @@
       const defaults = {
         mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4,
         session: 1, completed: 0, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false,
-        completionAt: null
+        completionAt: null, soundOn: true
       };
       let state = {...defaults};
       let lastCommand = localStorage.getItem(COMMAND_KEY);
@@ -432,8 +432,8 @@
         const ratio = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
         progress.style.strokeDashoffset = String(circumference * (1 - ratio));
       }
-      function playBell() {
-        if (!audioContext) return;
+      function playBell(force = false) {
+        if (!audioContext || (!force && state.soundOn === false)) return;
         const play = () => {
           if (audioContext.state !== 'running') {
             soundEnable.textContent = '🔔 Stream bell suspended — click to enable';
@@ -472,6 +472,7 @@
             if (audioContext.state === 'running') {
               soundEnable.textContent = '🔔 Stream bell enabled';
               soundEnable.setAttribute('aria-pressed', 'true');
+              playBell(true);
             } else {
               soundEnable.textContent = '🔔 Stream bell suspended — click to retry';
               console.error('The stream audio context remains suspended.');
@@ -551,7 +552,7 @@
         ['focusMin', 'shortMin', 'longMin', 'longEvery'].forEach(k => {
           if (Number.isFinite(Number(settings[k]))) state[k] = Math.max(1, Math.min(k === 'longEvery' ? 20 : 5940, Math.round(Number(settings[k]))));
         });
-        ['autoSwitch', 'autoStart'].forEach(k => {if (typeof settings[k] === 'boolean') state[k] = settings[k]});
+        ['autoSwitch', 'autoStart', 'soundOn'].forEach(k => {if (typeof settings[k] === 'boolean') state[k] = settings[k]});
         if (!state.running) state.remaining = secondsFor();
         render(); saveState();
       }
@@ -566,6 +567,19 @@
             break;
           case 'mode': setMode(command.mode); break;
           case 'settings': applySettings(command.settings); break;
+          case 'adjust': {
+            const delta = Number(command.seconds);
+            if (Number.isFinite(delta)) {
+              const next = Math.max(0, Math.min(359999, currentRemaining() + Math.round(delta)));
+              if (state.running) state.endAt = Date.now() + next * 1000;
+              state.remaining = next; render(); saveState();
+            }
+            break;
+          }
+          case 'testBell': {
+            if (audioContext) playBell(true);
+            break;
+          }
         }
       }
       function receiveCommand(raw) {

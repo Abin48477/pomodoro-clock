@@ -1,207 +1,85 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OBS Pomodoro Dock</title>
+  <meta name="theme-color" content="#101722">
+  <title>Pomodoro Controls</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #101722;
-      --card: #192436;
-      --line: #344258;
-      --cyan: #66e7f7;
-      --gold: #f7c85b;
-      --purple: #b09cff
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      padding: 10px;
-      background: var(--bg);
-      color: #f8fafc;
-      font: 12px/1.35 Segoe UI, Arial, sans-serif
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 0 2px 8px
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 15px
-    }
-
-    #connection {
-      color: var(--cyan);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .08em
-    }
-
-    .card {
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: var(--card);
-      padding: 9px;
-      margin-bottom: 8px
-    }
-
-    .timer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px
-    }
-
-    #mode {
-      color: var(--cyan);
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: .12em
-    }
-
-    #session {
-      color: #9fb1c3;
-      font-size: 10px;
-      margin-top: 2px
-    }
-
-    #time {
-      font-size: 25px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px
-    }
-
-    button {
-      min-height: 34px;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: #26364b;
-      color: #f8fafc;
-      font-weight: 750;
-      font-size: 11px;
-      cursor: pointer
-    }
-
-    button:hover {
-      filter: brightness(1.15)
-    }
-
-    button.primary {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #171717
-    }
-
-    button.cyan {
-      border-color: #287e88;
-      color: var(--cyan)
-    }
-
-    h2 {
-      margin: 0 0 7px;
-      color: #cbd5e1;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: .12em
-    }
-
-    @media(max-width:270px) {
-      body {
-        padding: 7px
-      }
-
-      .row {
-        grid-template-columns: 1fr 1fr
-      }
-
-      .row .primary {
-        grid-column: span 2
-      }
-    }
+    :root{color-scheme:dark;--bg:#101722;--card:#192436;--line:#344258;--cyan:#66e7f7;--gold:#f7c85b;--purple:#b09cff}
+    *{box-sizing:border-box}body{margin:0;padding:10px;background:var(--bg);color:#f8fafc;font:12px/1.4 Segoe UI,Arial,sans-serif}
+    header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}h1{margin:0;font-size:15px}#connection{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
+    .card{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:10px;margin-bottom:8px}.timer-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #mode{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.12em}#session{color:#9fb1c3;font-size:10px;margin-top:2px}#time{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
+    .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.row.four{grid-template-columns:repeat(4,1fr)}
+    button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:#26364b;color:#f8fafc;font-weight:750;font-size:11px;cursor:pointer}button:hover{filter:brightness(1.15)}button.primary{background:var(--gold);border-color:var(--gold);color:#171717}button.cyan{border-color:#287e88;color:var(--cyan)}button.active{border-color:var(--cyan);color:var(--cyan);background:#203849}
+    h2{margin:0 0 8px;color:#cbd5e1;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.settings{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#cbd5e1;font-size:11px}input[type=number]{width:56px;border:1px solid var(--line);border-radius:6px;background:#0e1725;color:white;padding:6px;text-align:center;font:inherit}input[type=checkbox]{accent-color:#66e7f7;width:15px;height:15px}
+    .option{justify-content:flex-start}.hint{margin:7px 0 0;color:#91a0b5;font-size:10px}.divider{height:1px;background:var(--line);margin:9px 0}
+    @media(max-width:270px){body{padding:7px}.row{grid-template-columns:1fr 1fr}.row .primary{grid-column:span 2}.settings{grid-template-columns:1fr}}
   </style>
 </head>
-
 <body>
-  <header>
-    <h1>Pomodoro Controls</h1>
-    <span id="connection">WAITING</span>
-  </header>
-
-  <section class="card">
-    <div class="timer-row">
-      <div>
-        <div id="mode">FOCUS</div>
-        <div id="session">Session 1 · Paused</div>
-      </div>
-      <div id="time">25:00</div>
-    </div>
-    <div class="row">
-      <button class="primary" id="start">START</button>
-      <button id="reset">RESET</button>
-      <button class="cyan" id="skip">SKIP</button>
-    </div>
+  <header><h1>Pomodoro Controls</h1><span id="connection">WAITING</span></header>
+  <section class="card" aria-label="Timer controls">
+    <div class="timer-row"><div><div id="mode">FOCUS</div><div id="session">Session 1 · Paused</div></div><div id="time">25:00</div></div>
+    <div class="row"><button class="primary" id="start">▶ START</button><button id="reset">RESET</button><button class="cyan" id="skip">SKIP SESSION</button></div>
+    <div class="row four"><button data-add="-5">−5 MIN</button><button data-add="-1">−1 MIN</button><button data-add="1">+1 MIN</button><button data-add="5">+5 MIN</button></div>
   </section>
-
+  <section class="card">
+    <h2>Session lengths (minutes)</h2>
+    <div class="settings">
+      <label for="focusMin">Focus<input id="focusMin" type="number" min="1" max="5940" value="25"></label>
+      <label for="shortMin">Short break<input id="shortMin" type="number" min="1" max="5940" value="5"></label>
+      <label for="longMin">Long break<input id="longMin" type="number" min="1" max="5940" value="15"></label>
+      <label for="longEvery">Long break every<input id="longEvery" type="number" min="1" max="20" value="4"></label>
+    </div>
+    <div class="divider"></div>
+    <div class="settings">
+      <label class="option"><input id="autoSwitch" type="checkbox" checked> Auto-switch session</label>
+      <label class="option"><input id="autoStart" type="checkbox"> Auto-start next timer</label>
+    </div>
+    <p class="hint">Auto-start runs the next session automatically, so Auto-switch must also be on.</p>
+    <div class="row"><button class="cyan" id="apply">SAVE SETTINGS</button><button id="bell">🔔 TEST BELL</button><button id="mute">SOUND ON</button></div>
+    <p class="hint">Use “Enable stream bell” on the clock overlay once to allow sound in OBS.</p>
+  </section>
   <script>
-    (() => {
+    (()=>{
       'use strict';
-      const STATE_KEY = 'pomodoro_obs_state_v3';
-      const COMMAND_KEY = 'pomodoro_obs_command_v3';
-      const $ = id => document.getElementById(id);
-      let state = null;
-      const read = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || 'null') } catch (error) { console.error('Could not read Pomodoro state.', error); return null } };
-      function sendTimer(action, extra = {}) { localStorage.setItem(COMMAND_KEY, JSON.stringify({ action, ...extra, stamp: Date.now() })) }
-      function remaining() {
-        if (!state) return 0;
-        if (state.running && Number.isFinite(Number(state.endAt))) return Math.max(0, Math.ceil((Number(state.endAt) - Date.now()) / 1000));
-        return Math.max(0, Number(state.remaining) || 0);
-      }
-      function fmt(seconds) {
-        seconds = Math.max(0, seconds); const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
-        return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-      function render() {
-        if (!state) { $('connection').textContent = 'WAITING'; return }
-        $('connection').textContent = 'SYNCED';
-        $('time').textContent = fmt(remaining());
-        $('mode').textContent = ['short', 'long', 'break'].includes(state.mode) ? (state.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK') : 'FOCUS';
-        $('session').textContent = `Session ${state.session || 1} · ${state.running ? 'Running' : 'Paused'}`;
-        $('start').textContent = state.running ? 'Ⅱ PAUSE' : '▶ START';
-      }
-      function refresh() { state = read(); render() }
-      $('start').onclick = () => sendTimer(state && state.running ? 'pause' : 'start');
-      $('reset').onclick = () => sendTimer('reset');
-      $('skip').onclick = () => sendTimer('skip');
-      window.addEventListener('storage', event => { if (event.key === STATE_KEY) refresh() });
-      document.addEventListener('keydown', e => {
-        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-        const key = e.key.toLowerCase();
-        if (key === ' ') { e.preventDefault(); sendTimer(state && state.running ? 'pause' : 'start') }
-        if (key === 'f') sendTimer('mode', { mode: 'focus' });
-        if (key === 'b') sendTimer('mode', { mode: 'short' });
-        if (key === 'l') sendTimer('mode', { mode: 'long' });
-      });
-      refresh();
-      setInterval(refresh, 300);
+      const STATE_KEY='pomodoro_obs_state_v3',COMMAND_KEY='pomodoro_obs_command_v3',$=id=>document.getElementById(id);
+      let state=null,settingsDirty=false,pendingSettings=null;
+      const read=()=>{try{return JSON.parse(localStorage.getItem(STATE_KEY)||'null')}catch(error){console.error('Could not read Pomodoro state.',error);return null}};
+      function sendTimer(action,extra={}){localStorage.setItem(COMMAND_KEY,JSON.stringify({action,...extra,stamp:Date.now()}))}
+      function remaining(){if(!state)return 0;if(state.running&&Number.isFinite(Number(state.endAt)))return Math.max(0,Math.ceil((Number(state.endAt)-Date.now())/1000));return Math.max(0,Number(state.remaining)||0)}
+      function fmt(seconds){seconds=Math.max(0,seconds);const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+      function render(){if(!state){$('connection').textContent='WAITING';return}$('connection').textContent='SYNCED';$('time').textContent=fmt(remaining());$('mode').textContent=state.mode==='focus'?'FOCUS':state.mode==='long'?'LONG BREAK':'SHORT BREAK';$('session').textContent=`Session ${state.session||1} · ${state.running?'Running':'Paused'}`;$('start').textContent=state.running?'Ⅱ PAUSE':'▶ START';$('mute').textContent=state.soundOn===false?'SOUND OFF':'SOUND ON';$('mute').classList.toggle('active',state.soundOn===false)}
+      function sameSettings(a,b){return !!a&&!!b&&['focusMin','shortMin','longMin','longEvery','autoSwitch','autoStart'].every(key=>a[key]===b[key])}
+      function refresh(){state=read();render();if(!state)return;if(pendingSettings&&sameSettings(state,pendingSettings)){pendingSettings=null;settingsDirty=false}if(!settingsDirty){['focusMin','shortMin','longMin','longEvery'].forEach(id=>{const input=$(id);input.value=state[id]??input.value});$('autoSwitch').checked=state.autoSwitch!==false;$('autoStart').checked=state.autoStart===true}}
+      $('start').onclick=()=>sendTimer(state&&state.running?'pause':'start');$('reset').onclick=()=>sendTimer('reset');$('skip').onclick=()=>sendTimer('skip');
+      document.querySelectorAll('[data-add]').forEach(button=>button.onclick=()=>sendTimer('adjust',{seconds:Number(button.dataset.add)*60}));
+      ['focusMin','shortMin','longMin','longEvery','autoSwitch','autoStart'].forEach(id=>{const markDirty=()=>{settingsDirty=true};$(id).addEventListener('input',markDirty);$(id).addEventListener('change',markDirty)});
+      $('apply').onclick=()=>{const settings={};['focusMin','shortMin','longMin'].forEach(id=>{settings[id]=Math.max(1,Math.min(5940,Math.round(Number($(id).value)||1)));$(id).value=settings[id]});settings.longEvery=Math.max(1,Math.min(20,Math.round(Number($('longEvery').value)||1)));$('longEvery').value=settings.longEvery;settings.autoSwitch=$('autoSwitch').checked;settings.autoStart=$('autoStart').checked;pendingSettings={...settings};settingsDirty=true;sendTimer('settings',{settings})};
+      $('mute').onclick=()=>sendTimer('settings',{settings:{soundOn:!(state&&state.soundOn!==false)}});
+      let previewAudio=null;
+      $('bell').onclick=()=>{
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass){$('bell').textContent='AUDIO UNAVAILABLE';return}
+        try{
+          if(!previewAudio)previewAudio=new AudioContextClass();
+          previewAudio.resume().then(()=>{
+            const now=previewAudio.currentTime;
+            [880,1174,1568].forEach((frequency,index)=>{
+              const start=now+index*.16,oscillator=previewAudio.createOscillator(),gain=previewAudio.createGain();
+              oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,start);
+              gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.16,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+1.1);
+              oscillator.connect(gain);gain.connect(previewAudio.destination);oscillator.start(start);oscillator.stop(start+1.15);
+            });
+          }).catch(error=>{console.error('Could not play the bell preview.',error);$('bell').textContent='CLICK CLOCK TO ENABLE'});
+        }catch(error){console.error('Could not create bell audio.',error);$('bell').textContent='AUDIO UNAVAILABLE'}
+      };
+      window.addEventListener('storage',event=>{if(event.key===STATE_KEY)refresh()});
+      document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;const key=e.key.toLowerCase();if(key===' '){e.preventDefault();sendTimer(state&&state.running?'pause':'start')}if(key==='f')sendTimer('mode',{mode:'focus'});if(key==='b')sendTimer('mode',{mode:'short'});if(key==='l')sendTimer('mode',{mode:'long'})});
+      refresh();setInterval(refresh,300);
     })();
   </script>
 </body>
-
 </html>

@@ -53,6 +53,13 @@ AUTOMATION
 Use the Pomodoro Controls dock for timer actions and the Blot Controls dock for
 pet actions. The Blot scene receives commands from its dock through BroadcastChannel.
 
+POMODORO OPTIONS
+The Pomodoro Controls dock can start, pause, reset, skip, or add/remove 1 or 5
+minutes from the current session. Set focus, short break, and long break lengths,
+choose how often to take a long break, and enable automatic session switching or
+automatic starts. The sound toggle controls the completion bell; use Test Bell
+after enabling the stream bell on the clock overlay.
+
 COMPLETION BELL
 For the stream, use OBS Browser Source > Interact and click "Enable stream bell"
 once after loading the clock. With "Control audio via OBS" enabled, the clock
