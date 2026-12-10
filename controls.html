@@ -38,7 +38,7 @@
       <label class="option"><input id="autoSwitch" type="checkbox" checked> Auto-switch session</label>
       <label class="option"><input id="autoStart" type="checkbox"> Auto-start next timer</label>
     </div>
-    <p class="hint">Auto-start runs the next session automatically, so Auto-switch must also be on.</p>
+    <p class="hint">Auto-start runs a full cycle: focus → break → focus. It turns on Auto-switch too.</p>
     <div class="row"><button class="cyan" id="apply">SAVE SETTINGS</button><button id="bell">🔔 TEST BELL</button><button id="mute">SOUND ON</button></div>
     <p class="hint">Use “Enable stream bell” on the clock overlay once to allow sound in OBS.</p>
   </section>
@@ -57,7 +57,9 @@
       $('start').onclick=()=>sendTimer(state&&state.running?'pause':'start');$('reset').onclick=()=>sendTimer('reset');$('skip').onclick=()=>sendTimer('skip');
       document.querySelectorAll('[data-add]').forEach(button=>button.onclick=()=>sendTimer('adjust',{seconds:Number(button.dataset.add)*60}));
       ['focusMin','shortMin','longMin','longEvery','autoSwitch','autoStart'].forEach(id=>{const markDirty=()=>{settingsDirty=true};$(id).addEventListener('input',markDirty);$(id).addEventListener('change',markDirty)});
-      $('apply').onclick=()=>{const settings={};['focusMin','shortMin','longMin'].forEach(id=>{settings[id]=Math.max(1,Math.min(5940,Math.round(Number($(id).value)||1)));$(id).value=settings[id]});settings.longEvery=Math.max(1,Math.min(20,Math.round(Number($('longEvery').value)||1)));$('longEvery').value=settings.longEvery;settings.autoSwitch=$('autoSwitch').checked;settings.autoStart=$('autoStart').checked;pendingSettings={...settings};settingsDirty=true;sendTimer('settings',{settings})};
+      $('autoStart').addEventListener('change',()=>{if($('autoStart').checked)$('autoSwitch').checked=true});
+      $('autoSwitch').addEventListener('change',()=>{if(!$('autoSwitch').checked)$('autoStart').checked=false});
+      $('apply').onclick=()=>{const settings={};['focusMin','shortMin','longMin'].forEach(id=>{settings[id]=Math.max(1,Math.min(5940,Math.round(Number($(id).value)||1)));$(id).value=settings[id]});settings.longEvery=Math.max(1,Math.min(20,Math.round(Number($('longEvery').value)||1)));$('longEvery').value=settings.longEvery;settings.autoStart=$('autoStart').checked;settings.autoSwitch=$('autoSwitch').checked||settings.autoStart;$('autoSwitch').checked=settings.autoSwitch;pendingSettings={...settings};settingsDirty=true;sendTimer('settings',{settings})};
       $('mute').onclick=()=>sendTimer('settings',{settings:{soundOn:!(state&&state.soundOn!==false)}});
       let previewAudio=null;
       $('bell').onclick=()=>{

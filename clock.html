@@ -524,7 +524,7 @@
         }
         state.running = false; state.endAt = null; state.remaining = secondsFor(state.mode);
         completionHandled = false;
-        status.textContent = state.mode === 'focus' ? 'READY FOR THE NEXT FOCUS' : 'TIME TO RECHARGE';
+        status.textContent = state.autoStart ? 'SESSION IN PROGRESS' : state.mode === 'focus' ? 'READY FOR THE NEXT FOCUS' : 'TIME TO RECHARGE';
         if (state.autoStart) {
           state.running = true; state.endAt = Date.now() + state.remaining * 1000;
           interval = setInterval(tick, 200);
@@ -536,7 +536,8 @@
         state.completionAt = Date.now(); checkForCompletionBell();
         status.textContent = 'SESSION COMPLETE ✦';
         stage.classList.remove('completion-flash'); void stage.offsetWidth; stage.classList.add('completion-flash');
-        if (state.autoSwitch) nextMode(); else stopInterval();
+        // Auto-start always advances through focus and break sessions before starting the next one.
+        if (state.autoSwitch || state.autoStart) nextMode(); else stopInterval();
         render(); saveState();
       }
       function tick() {

@@ -57,7 +57,8 @@ POMODORO OPTIONS
 The Pomodoro Controls dock can start, pause, reset, skip, or add/remove 1 or 5
 minutes from the current session. Set focus, short break, and long break lengths,
 choose how often to take a long break, and enable automatic session switching or
-automatic starts. The sound toggle controls the completion bell; use Test Bell
+automatic starts. Auto-start runs the full focus-to-break-to-focus cycle and
+automatically enables session switching. The sound toggle controls the completion bell; use Test Bell
 after enabling the stream bell on the clock overlay.
 
 COMPLETION BELL
