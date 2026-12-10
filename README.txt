@@ -3,6 +3,7 @@ OBS POMODORO — PREMIUM 3D CLOCK + SEPARATE CONTROL DOCK
 FILES
 - clock.html: premium gold/neon 3D clock overlay, with transparent background.
 - controls.html: your separate timer control dock. It is preserved from the previous version.
+- blot_3d_virtual_pet.html: Blot scene with a badge that syncs to the Pomodoro clock.
 - README.txt: setup instructions.
 
 IMPORTANT
@@ -23,6 +24,19 @@ SETUP
    URL: http://127.0.0.1:8000/controls.html
    Click Apply, then drag the dock beside Audio Mixer or Media Sources.
 6. Control the clock from the dock. The overlay shows the premium 3D clock only.
+
+BLOT + POMODORO SYNC
+The Blot scene reads the shared state written by clock.html. Open both pages from
+the same origin and in the same browser profile. For the GitHub Pages site:
+
+   Clock: https://abin48477.github.io/pomodoro-clock/clock.html
+   Blot:  https://abin48477.github.io/pomodoro-clock/blot_3d_virtual_pet.html
+
+For OBS, add both URLs as Browser Sources in OBS. If using the local server above,
+open /clock.html and /blot_3d_virtual_pet.html from that same server instead.
+Do not mix localhost and GitHub Pages URLs or different browser profiles; browser
+storage is isolated between origins and profiles. Blot's badge shows the current
+focus/break state and remaining time.
 
 AUTOMATION
 In the controls dock, enable both "Automatically switch sessions" and "Auto-start next session" to keep focus and break sessions running without manual input. These toggles apply immediately; timer duration changes still require APPLY SETTINGS.

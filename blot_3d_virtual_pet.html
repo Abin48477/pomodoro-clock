@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blot — 3D Virtual Pet</title>
+<style>
+:root{--cyan:#65eaff;--violet:#a78bfa;--gold:#ffd36b;--panel:rgba(8,15,30,.82);--line:rgba(115,220,255,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Inter,system-ui,Segoe UI,sans-serif;color:#effaff}
+#stage{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;outline:none}
+#top{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 14px #00121e}
+#top .name{font-size:clamp(24px,4vw,38px);font-weight:900;letter-spacing:.18em;color:#eaffff}
+#top .status{font-size:12px;letter-spacing:.18em;color:#8cecff;text-transform:uppercase;margin-top:4px}
+#pomodoroBadge{display:inline-block;margin-top:9px;padding:5px 10px;border:1px solid rgba(115,220,255,.32);border-radius:999px;background:rgba(4,16,32,.68);color:#c6ebf2;font-size:10px;font-weight:800;letter-spacing:.1em}
+#pomodoroBadge.break{border-color:rgba(255,211,107,.65);color:#ffe0a2}
+#micToggle{position:absolute;z-index:3;top:60px;right:12px;padding:8px 11px;font-size:11px}
+#micToggle[aria-pressed=true]{border-color:#ff9b9b;color:#ffe1e1}
+#bubble{position:absolute;left:50%;top:18%;transform:translateX(-50%);padding:10px 17px;border:1px solid var(--line);border-radius:18px;background:rgba(4,16,32,.78);box-shadow:0 0 24px rgba(58,211,255,.15);font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#bubble.show{opacity:1}
+#panel{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(900px,calc(100% - 24px));padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.toolbar{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+button{border:1px solid rgba(123,226,255,.27);background:linear-gradient(180deg,rgba(31,61,83,.9),rgba(12,27,45,.95));color:#eafaff;border-radius:11px;padding:9px 13px;font-weight:750;font-size:12px;cursor:pointer;transition:.16s;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+button:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 16px rgba(75,222,255,.2)}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(135deg,#087f9c,#5651a8);border-color:rgba(130,240,255,.65)}
+button.active{background:linear-gradient(135deg,#087f9c,#5651a8);border-color:#8ef2ff}
+#utilityrow{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:12px;padding:10px;border-top:1px solid rgba(115,220,255,.15);border-bottom:1px solid rgba(115,220,255,.15);flex-wrap:wrap}
+.control-label{display:block;color:#a7c9d8;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+#dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,34px);gap:4px;justify-items:center}
+#dpad button{width:36px;height:34px;padding:0;font-size:16px}
+#centerMove{grid-column:1/4;padding:5px;font-size:10px}
+#moveUp{grid-column:2}#moveLeft{grid-column:1;grid-row:2}#moveDown{grid-column:2;grid-row:2}#moveRight{grid-column:3;grid-row:2}
+.move-button{touch-action:none;user-select:none}
+.outfit-buttons{display:flex;gap:6px}
+.outfit-buttons button{padding:8px 10px}
+.control-group{min-width:145px}
+#soundControls{display:flex;align-items:center;gap:8px}
+#voiceVolume{width:125px;accent-color:var(--cyan)}
+#volumeLabel{min-width:34px;color:#cdebf5;font-size:11px}
+#timerDisplay{font-variant-numeric:tabular-nums;font-size:18px;font-weight:800;letter-spacing:.06em}
+#timerControls{display:flex;align-items:center;gap:6px}
+#timerControls button{padding:7px 9px}
+#timerNote{font-size:9px;color:#8aaab9;margin-top:5px}
+#sceneMode #panel,#sceneMode #hide,#sceneMode #show{display:none!important}
+#bottomrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+#say{display:flex;gap:6px;flex:1;min-width:210px}
+#say input{min-width:0;flex:1;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:white;outline:none}
+#say input:focus{border-color:var(--cyan)}
+#hint{font-size:10px;color:#a7c9d8;text-align:center;margin-top:8px;letter-spacing:.04em}
+#hide{position:absolute;right:12px;top:12px;padding:7px 10px;font-size:11px;opacity:.78}
+#panel.hidden{display:none}
+#show{display:none;position:absolute;right:12px;bottom:12px}
+#panel.hidden+#show{display:block}
+@media(max-width:520px){#panel{bottom:8px;padding:9px}.toolbar{gap:5px}button{padding:8px 10px;font-size:11px}#bubble{top:14%}#utilityrow{gap:12px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="top"><div class="name">BLOT</div><div class="status" id="status">YOUR LITTLE ROBOT COMPANION</div><div id="pomodoroBadge">POMODORO · WAITING FOR CLOCK</div></div>
+<div id="bubble">Hello! I'm Blot!</div>
+<button id="hide">HIDE CONTROLS</button>
+<button id="micToggle" aria-label="Enable microphone passthrough" aria-pressed="false">🎙 MIC OFF</button>
+<div id="panel">
+  <div class="toolbar">
+    <button class="primary" data-act="auto" id="autoBtn">✨ AUTO: ON</button>
+    <button data-act="idle">🧍 Idle</button>
+    <button data-act="walk">🚶 Walk</button>
+    <button data-act="run">🏃 Run</button>
+    <button data-act="jump">⬆ Jump</button>
+    <button data-act="dance">💃 Dance</button>
+    <button data-act="wave">👋 Wave</button>
+    <button data-act="sleep">💤 Sleep</button>
+    <button data-act="wake">☀ Wake</button>
+  </div>
+  <div class="toolbar" style="margin-top:7px">
+    <button data-act="happy">😄 Happy</button>
+    <button data-act="sad">🥺 Sad</button>
+    <button data-act="surprise">😲 Surprise</button>
+    <button data-act="talk">🗣 Say hello</button>
+    <button data-act="stopvoice">🔇 Stop voice</button>
+  </div>
+  <div id="utilityrow">
+    <div class="control-group">
+      <span class="control-label">Move Blot</span>
+      <div id="dpad" aria-label="Move Blot">
+        <button id="moveUp" class="move-button" data-move="up" aria-label="Move forward">↑</button>
+        <button id="moveLeft" class="move-button" data-move="left" aria-label="Move left">←</button>
+        <button id="moveDown" class="move-button" data-move="down" aria-label="Move back">↓</button>
+        <button id="moveRight" class="move-button" data-move="right" aria-label="Move right">→</button>
+        <button id="centerMove" data-center>Center</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Blot's voice</span>
+      <div id="soundControls">
+        <button id="voiceMute" aria-label="Mute Blot's voice">🔊</button>
+        <input id="voiceVolume" type="range" min="0" max="100" value="82" aria-label="Blot's voice volume">
+        <output id="volumeLabel" for="voiceVolume">82%</output>
+      </div>
+      <div id="timerNote">OBS mixer controls Browser Source output · Use headphones for mic</div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Session timer</span>
+      <div id="timerControls">
+        <output id="timerDisplay" aria-live="off">00:00</output>
+        <button id="timerToggle" aria-label="Start timer">START</button>
+        <button id="timerReset" aria-label="Reset timer">RESET</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Outfit</span>
+      <div id="outfitButtons" class="outfit-buttons">
+        <button data-outfit="classic" class="active">Classic</button>
+        <button data-outfit="fur">Black fur</button>
+      </div>
+    </div>
+  </div>
+  <div id="bottomrow">
+    <div id="say"><input id="speechText" maxlength="160" placeholder="Type something for Blot to say…"><button class="primary" id="speakBtn">SPEAK</button></div>
+    <button id="autoGreeting">Greeting: ON</button>
+  </div>
+  <div id="hint">Hold arrows or WASD to roam · Shift to run · Space jumps · Timer and voice controls also available in the OBS dock</div>
+</div>
+<button id="show">SHOW CONTROLS</button>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+if(new URLSearchParams(location.search).get('scene')==='1')document.body.id='sceneMode';
+const mount=document.getElementById('stage');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,1000);
+camera.position.set(0,2.2,8.8); camera.lookAt(0,1.45,0);
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xbcefff,0x17243d,2.0));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(-3,7,5);scene.add(key);
+const rim=new THREE.PointLight(0x35dfff,22,10);rim.position.set(2,2.8,-2);scene.add(rim);
+const warm=new THREE.PointLight(0xffbd70,8,8);warm.position.set(-3,1.2,3);scene.add(warm);
+const floorGrid=new THREE.GridHelper(120,60,0x35b9c9,0x24505c);
+floorGrid.position.y=-.018;
+for(const material of Array.isArray(floorGrid.material)?floorGrid.material:[floorGrid.material]){
+ material.transparent=true;material.opacity=.22;material.depthWrite=false;
+}
+scene.add(floorGrid);
+
+const mat=(color,metalness=0,roughness=.35,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+const shell=mat(0xdce9f2,.72,.24);
+const white=mat(0xf8fcff,.25,.2);
+function createFurTexture(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const context=canvas.getContext('2d');context.fillStyle='#25282a';context.fillRect(0,0,256,256);
+ for(let i=0;i<1800;i++){
+  const x=Math.random()*256,y=Math.random()*256,length=2+Math.random()*7;
+  const shade=28+Math.floor(Math.random()*38);
+  context.strokeStyle='rgba('+shade+','+(shade+1)+','+(shade+3)+','+(0.22+Math.random()*.38)+')';
+  context.lineWidth=.5+Math.random()*1.1;context.beginPath();context.moveTo(x,y);
+  context.quadraticCurveTo(x+(Math.random()-.5)*3,y-length*.5,x+(Math.random()-.5)*5,y-length);context.stroke();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);
+ return texture;
+}
+const furTexture=createFurTexture();
+const furBump=furTexture.clone();furBump.colorSpace=THREE.NoColorSpace;furBump.needsUpdate=true;
+const blackFur=new THREE.MeshStandardMaterial({color:0xffffff,map:furTexture,bumpMap:furBump,bumpScale:.035,roughness:.96});
+const dark=mat(0x101d2c,.45,.24);
+const cyan=mat(0x36e7ff,.25,.18,0x12cfff,1.4);
+const gold=mat(0xffc75e,.72,.22,0x9b5700,.25);
+const joint=mat(0x6e8294,.7,.3);
+const black=mat(0x06111d,.2,.12);
+const robot=new THREE.Group();scene.add(robot);
+const torso=new THREE.Group();robot.add(torso);
+function sphere(parent,scale,material,pos){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.scale.set(...scale);m.position.set(...pos);parent.add(m);return m}
+function cyl(parent,r1,r2,h,material,pos,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),material);m.position.set(...pos);m.rotation.set(...rot);parent.add(m);return m}
+function box(parent,size,material,pos,r=.12){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);parent.add(m);return m}
+
+// Body and glowing chest core
+const torsoShell=sphere(torso,[.68,.78,.43],shell,[0,1.32,0]);
+const torsoFaceplate=sphere(torso,[.55,.63,.37],white,[0,1.35,.08]);
+const chestCore=sphere(torso,[.19,.19,.055],cyan,[0,1.32,.405]);
+sphere(torso,[.27,.035,.025],gold,[0,1.02,.405]);
+for(let i=0;i<3;i++)sphere(torso,[.035,.035,.025],cyan,[-.12+i*.12,1.02,.43]);
+// Waist and hips
+cyl(torso,.34,.4,.22,joint,[0,.72,0]);
+sphere(torso,[.43,.22,.34],shell,[0,.56,0]);
+
+// Head group
+const head=new THREE.Group();head.position.set(0,2.42,0);robot.add(head);
+sphere(head,[.77,.65,.58],shell,[0,0,0]);
+sphere(head,[.69,.57,.52],white,[0,.015,.035]);
+// Face screen
+sphere(head,[.58,.40,.075],dark,[0,-.035,.505]);
+// Eyes with glow rings and pupils
+const eyes=[];
+for(const x of [-.245,.245]){
+  sphere(head,[.155,.18,.035],cyan,[x,.035,.585]);
+  const pupil=sphere(head,[.065,.105,.027],black,[x,-.005,.617]);
+  sphere(head,[.035,.045,.012],white,[x-.025,.045,.64]);
+  eyes.push(pupil);
+}
+// mouth
+const mouth=sphere(head,[.11,.025,.018],cyan,[0,-.245,.59]);
+mouth.userData.baseScale=[.11,.025,.018];
+// cheek lights
+for(const x of [-.43,.43])sphere(head,[.055,.035,.018],gold,[x,-.19,.55]);
+// ears
+for(const x of [-1,1]){
+ const ear=sphere(head,[.16,.22,.16],joint,[x*.72,0,0]);
+ sphere(head,[.08,.13,.08],gold,[x*.79,0,.045]);
+}
+// antenna
+cyl(head,.035,.055,.26,gold,[0,.72,0]);
+sphere(head,[.105,.105,.105],cyan,[0,.88,0]);
+
+// Arms, pivot at shoulders
+const arms=[];
+for(const side of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(side*.62,1.72,0);torso.add(pivot);
+ sphere(pivot,[.19,.2,.19],joint,[0,0,0]);
+ const upper=cyl(pivot,.13,.16,.48,shell,[0,-.29,0],[0,0,side*.12]);
+ sphere(pivot,[.14,.14,.14],gold,[0,-.55,0]);
+ cyl(pivot,.12,.13,.36,white,[0,-.76,0]);
+ sphere(pivot,[.16,.13,.13],shell,[0,-.96,.02]);
+ arms.push(pivot);
+}
+// Legs
+const legs=[];
+for(const side of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(side*.25,.55,0);robot.add(pivot);
+ cyl(pivot,.16,.19,.45,shell,[0,-.22,0]);
+ sphere(pivot,[.2,.14,.29],white,[0,-.46,.12]);
+ sphere(pivot,[.055,.045,.025],cyan,[0,-.46,.38]);
+ legs.push(pivot);
+}
+// Decorative backpack
+sphere(robot,[.42,.46,.24],joint,[0,1.42,-.39]);
+for(const x of [-.22,.22])sphere(robot,[.09,.26,.1],gold,[x,1.42,-.52]);
+
+// Ground glow ring (transparent-friendly)
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.018,8,80),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.55}));
+ring.rotation.x=Math.PI/2;ring.position.y=.02;robot.add(ring);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.72,48),new THREE.MeshBasicMaterial({color:0x061321,transparent:true,opacity:.42}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=.005;robot.add(shadow);
+
+let action='idle',actionStart=0,auto=true,greeting=true,voiceActive=false,currentOutfit='classic';
+let actionDuration=0,baseX=0,baseZ=0,heading=0,blinkTimer=0,blink=0,bubbleTimer=0;
+let voiceVolume=.82,voiceMuted=false,timerElapsed=0,timerStartedAt=0,timerRunning=false;
+let pomodoroState=null,micStream=null,micContext=null,micSource=null,micGain=null;
+const moveInputs=new Map();
+const moveDirections={left:{x:-1,z:0},right:{x:1,z:0},up:{x:0,z:1},down:{x:0,z:-1}};
+const clock=new THREE.Clock();
+const status=document.getElementById('status'),bubble=document.getElementById('bubble');
+const pomodoroBadge=document.getElementById('pomodoroBadge');
+const controlChannel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('blot-controls');
+function pomodoroRemaining(state){
+ if(!state)return 0;
+ if(state.running&&Number.isFinite(Number(state.endAt)))return Math.max(0,Math.ceil((Number(state.endAt)-Date.now())/1000));
+ return Math.max(0,Number(state.remaining)||0);
+}
+function isBreakTime(){
+ return !!pomodoroState&&['break','short','long'].includes(pomodoroState.mode)&&pomodoroState.running&&pomodoroRemaining(pomodoroState)>0;
+}
+function updatePomodoroStatus(state){
+ if(state)pomodoroState=state;
+ if(!pomodoroState){pomodoroBadge.textContent='POMODORO · WAITING FOR CLOCK';pomodoroBadge.classList.remove('break');return}
+ const remaining=pomodoroRemaining(pomodoroState);
+ const phase=['break','short','long'].includes(pomodoroState.mode)?'BREAK':'FOCUS';
+ const label=phase==='BREAK'&&pomodoroState.running&&remaining>0?'BREAK ACTIVE':phase+(pomodoroState.running?' · FOCUS TIME':' · PAUSED');
+ pomodoroBadge.textContent='POMODORO · '+label+' · '+formatTime(remaining);
+ pomodoroBadge.classList.toggle('break',isBreakTime());
+}
+function refreshPomodoroState(){
+ try{
+  const raw=localStorage.getItem('pomodoro_obs_state_v3');
+  if(raw)updatePomodoroStatus(JSON.parse(raw));
+ }catch(error){
+  console.error('Could not read the shared Pomodoro state.',error);
+  pomodoroBadge.textContent='POMODORO · STATE UNAVAILABLE';
+ }
+}
+function elapsedTimer(){return timerElapsed+(timerRunning?(performance.now()-timerStartedAt)/1000:0)}
+function formatTime(seconds){const total=Math.floor(seconds);return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
+function updateControlUI(){
+ document.getElementById('voiceVolume').value=Math.round(voiceVolume*100);
+ document.getElementById('volumeLabel').value=Math.round(voiceVolume*100)+'%';
+ document.getElementById('voiceMute').textContent=voiceMuted?'🔇':'🔊';
+ document.getElementById('voiceMute').setAttribute('aria-label',voiceMuted?"Unmute Blot's voice":"Mute Blot's voice");
+ document.getElementById('timerDisplay').value=formatTime(elapsedTimer());
+ document.getElementById('timerToggle').textContent=timerRunning?'PAUSE':'START';
+ document.getElementById('timerToggle').setAttribute('aria-label',timerRunning?'Pause timer':'Start timer');
+ document.getElementById('autoBtn').textContent=auto?'✨ AUTO: ON':'✨ AUTO: OFF';
+ document.getElementById('autoBtn').classList.toggle('active',auto);
+ document.getElementById('autoGreeting').textContent='Greeting: '+(greeting?'ON':'OFF');
+ document.querySelectorAll('[data-outfit]').forEach(button=>{
+  const selected=button.dataset.outfit===currentOutfit;
+  button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));
+ });
+ const micButton=document.getElementById('micToggle');
+ micButton.textContent=micStream?'🎙 MIC ON':'🎙 MIC OFF';
+ micButton.setAttribute('aria-pressed',String(!!micStream));
+ micButton.setAttribute('aria-label',micStream?'Disable microphone passthrough':'Enable microphone passthrough');
+}
+function publishState(){
+ if(!controlChannel)return;
+ controlChannel.postMessage({type:'state',state:{voiceVolume,voiceMuted,timerElapsed:elapsedTimer(),timerRunning,auto,greeting,voiceActive,action,outfit:currentOutfit,micActive:!!micStream,pomodoro:{mode:pomodoroState?pomodoroState.mode:null,running:!!(pomodoroState&&pomodoroState.running),remaining:pomodoroRemaining(pomodoroState),breakActive:isBreakTime()}}});
+}
+function updateVoiceVolume(value){voiceVolume=THREE.MathUtils.clamp(Number(value)/100,0,1);updateControlUI();publishState()}
+function toggleVoiceMute(){voiceMuted=!voiceMuted;updateControlUI();publishState()}
+async function setMicPassthrough(enabled){
+ if(!enabled){
+  if(micStream)micStream.getTracks().forEach(track=>track.stop());
+  if(micSource)micSource.disconnect();
+  if(micGain)micGain.disconnect();
+  if(micContext)await micContext.close();
+  micStream=null;micSource=null;micGain=null;micContext=null;
+  updateControlUI();publishState();return;
+ }
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone access is not available in this browser.');
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+ let context;
+ try{
+  const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextConstructor)throw new Error('Live microphone audio is not supported in this browser.');
+  context=new AudioContextConstructor();
+  await context.resume();
+  const source=context.createMediaStreamSource(stream),gain=context.createGain();
+  gain.gain.value=.82;source.connect(gain);gain.connect(context.destination);
+  micStream=stream;micContext=context;micSource=source;micGain=gain;
+  stream.getAudioTracks()[0].addEventListener('ended',()=>{
+   if(micSource)micSource.disconnect();
+   if(micGain)micGain.disconnect();
+   if(micContext&&micContext.state!=='closed')micContext.close();
+   micStream=null;micContext=null;micSource=null;micGain=null;
+   updateControlUI();publishState();
+  },{once:true});
+  updateControlUI();publishState();
+ }catch(error){
+  stream.getTracks().forEach(track=>track.stop());
+  if(context&&context.state!=='closed')await context.close();
+  throw error;
+ }
+}
+function toggleTimer(){
+ if(timerRunning){timerElapsed=elapsedTimer();timerRunning=false}
+ else{timerStartedAt=performance.now();timerRunning=true}
+ updateControlUI();publishState();
+}
+function resetTimer(){timerElapsed=0;if(timerRunning)timerStartedAt=performance.now();updateControlUI();publishState()}
+function startMove(key,direction){
+ if(!moveDirections[direction])return;
+ if(moveInputs.has(key))return;
+ moveInputs.set(key,direction);auto=false;
+ if(action!=='walk'&&action!=='run')setAction('walk');
+ updateControlUI();publishState();
+}
+function stopMove(key){
+ moveInputs.delete(key);
+ if(!moveInputs.size&&(action==='walk'||action==='run'))setAction('idle');
+ updateControlUI();publishState();
+}
+function stopAllMoves(){
+ moveInputs.clear();
+ if(action==='walk'||action==='run')setAction('idle');
+ updateControlUI();publishState();
+}
+function centerBlot(){stopAllMoves();baseX=0;baseZ=0;heading=0;robot.rotation.y=0;auto=false;setAction('idle');updateControlUI();publishState()}
+function setOutfit(outfit){
+ currentOutfit=outfit==='fur'?'fur':'classic';
+ torsoShell.material=currentOutfit==='fur'?blackFur:shell;
+ torsoFaceplate.material=currentOutfit==='fur'?blackFur:white;
+ updateControlUI();publishState();
+}
+function sayBubble(text){bubble.textContent=text;bubble.classList.add('show');bubbleTimer=2.5}
+function setAction(a,duration=0){
+ action=a;actionStart=clock.elapsedTime;actionDuration=duration;
+ status.textContent=({idle:'HANGING OUT',walk:'TAKING A WALK',run:'ZOOMING AROUND',jump:'WHEEE!',dance:'DANCE PARTY',wave:'SAYING HELLO',sleep:'ZZZ… RECHARGING',happy:'FEELING HAPPY',sad:'A LITTLE SAD',surprise:'WOW!',wake:'GOOD MORNING'})[a]||'YOUR LITTLE ROBOT COMPANION';
+}
+function speak(text){
+ if(!('speechSynthesis'in window)){sayBubble('My voice is not available in this browser!');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.98;u.pitch=1.12;u.volume=voiceMuted?0:voiceVolume;
+ u.onstart=()=>{voiceActive=true;sayBubble(text)};
+ u.onend=()=>{voiceActive=false};
+ u.onerror=()=>{voiceActive=false};
+ speechSynthesis.speak(u);
+}
+function hello(){speak("Hello! I'm Blot! Ready to focus together?");setAction('wave',2.8)}
+function resetPose(){torso.rotation.set(0,0,0);head.rotation.set(0,0,0);arms.forEach(a=>a.rotation.set(0,0,0));legs.forEach(l=>l.rotation.set(0,0,0));robot.rotation.z=0;robot.position.y=0}
+function trigger(a){
+ if(a==='auto'){moveInputs.clear();auto=!auto;if(!auto)setAction('idle');updateControlUI();publishState();return}
+ if(a!=='walk'&&a!=='run')moveInputs.clear();
+ if(a==='wake'){setAction('wake',1.5);sayBubble('I’m awake!');return}
+ if(a==='talk'){hello();return}
+ if(a==='stopvoice'){speechSynthesis?.cancel();voiceActive=false;return}
+ if(a==='sleep'){speechSynthesis?.cancel();voiceActive=false;setAction('sleep');sayBubble('Goodnight…');return}
+ if(a==='happy'){setAction('happy',2.5);sayBubble('Yippee!');return}
+ if(a==='sad'){setAction('sad',2.5);sayBubble('Aww…');return}
+ if(a==='surprise'){setAction('surprise',2);sayBubble('Whoa!');return}
+ setAction(a,({jump:1.25,wave:2.8,dance:4,walk:0,run:0,idle:0})[a]??2);
+ if(a==='jump')sayBubble('Boing!');
+ publishState();
+}
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>trigger(b.dataset.act)));
+document.querySelectorAll('[data-move]').forEach(button=>{
+ const key='pad:'+button.dataset.move;
+ button.addEventListener('pointerdown',event=>{
+  event.preventDefault();button.setPointerCapture(event.pointerId);startMove(key,button.dataset.move);
+ });
+ const release=()=>stopMove(key);
+ button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
+ button.addEventListener('lostpointercapture',release);
+});
+document.querySelectorAll('[data-center]').forEach(b=>b.addEventListener('click',centerBlot));
+document.querySelectorAll('[data-outfit]').forEach(b=>b.addEventListener('click',()=>setOutfit(b.dataset.outfit)));
+document.getElementById('speakBtn').onclick=()=>{const t=document.getElementById('speechText').value.trim();if(t)speak(t)};
+document.getElementById('speechText').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('speakBtn').click()});
+document.getElementById('voiceVolume').addEventListener('input',e=>updateVoiceVolume(e.target.value));
+document.getElementById('voiceMute').onclick=toggleVoiceMute;
+document.getElementById('micToggle').addEventListener('click',async()=>{
+ const button=document.getElementById('micToggle');
+ button.disabled=true;
+ try{
+  await setMicPassthrough(!micStream);
+  status.textContent=micStream?'MICROPHONE LIVE':'MICROPHONE OFF';
+ }catch(error){
+  console.error('Could not enable Blot microphone passthrough.',error);
+  sayBubble('Microphone unavailable. Allow microphone access and try again.');
+  status.textContent='MICROPHONE UNAVAILABLE';
+ }finally{button.disabled=false}
+});
+document.getElementById('timerToggle').onclick=toggleTimer;
+document.getElementById('timerReset').onclick=resetTimer;
+document.getElementById('autoGreeting').onclick=()=>{greeting=!greeting;updateControlUI();publishState()};
+document.getElementById('hide').onclick=()=>{document.getElementById('panel').classList.add('hidden');document.getElementById('hide').style.display='none';document.getElementById('show').style.display='block'};
+document.getElementById('show').onclick=()=>{document.getElementById('panel').classList.remove('hidden');document.getElementById('hide').style.display='block';document.getElementById('show').style.display='none'};
+window.addEventListener('storage',event=>{if(event.key==='pomodoro_obs_state_v3')refreshPomodoroState()});
+refreshPomodoroState();
+renderer.domElement.addEventListener('pointerdown',()=>{if(action==='sleep'){trigger('wake')}else{trigger('happy');if(greeting&&Math.random()>.45)hello()}});
+function isTextEntry(target){return target instanceof HTMLElement&&['INPUT','TEXTAREA'].includes(target.tagName)}
+function directionForKey(key){
+ return ({arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down'})[key.toLowerCase()];
+}
+window.addEventListener('keydown',e=>{
+ if(isTextEntry(e.target))return;
+ const direction=directionForKey(e.key);
+ if(direction){e.preventDefault();startMove('key:'+e.code,direction);if(e.shiftKey)setAction('run')}
+ else if(e.key==='Shift'&&moveInputs.size)setAction('run');
+ if(e.code==='Space'){e.preventDefault();trigger('jump')}
+ if(e.key.toLowerCase()==='h')hello();
+});
+window.addEventListener('keyup',e=>{
+ const direction=directionForKey(e.key);
+ if(direction)stopMove('key:'+e.code);
+ if(e.key==='Shift'&&action==='run')setAction(moveInputs.size?'walk':'idle');
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllMoves()});
+function handleDockCommand(message){
+ if(!message||message.type!=='command')return;
+ const data=message.command||{};
+ if(data.type==='action'&&['auto','idle','walk','run','jump','dance','wave','sleep','wake','happy','sad','surprise','talk','stopvoice'].includes(data.value))trigger(data.value);
+ else if(data.type==='move-start'&&moveDirections[data.value])startMove('dock:'+data.key,data.value);
+ else if(data.type==='move-stop'&&typeof data.key==='string')stopMove('dock:'+data.key);
+ else if(data.type==='move-stop-all')stopAllMoves();
+ else if(data.type==='center')centerBlot();
+ else if(data.type==='outfit'&&['classic','fur'].includes(data.value))setOutfit(data.value);
+ else if(data.type==='pomodoro-state'&&data.value&&typeof data.value==='object')updatePomodoroStatus(data.value);
+ else if(data.type==='volume')updateVoiceVolume(data.value);
+ else if(data.type==='mute')toggleVoiceMute();
+ else if(data.type==='timer-toggle')toggleTimer();
+ else if(data.type==='timer-reset')resetTimer();
+ else if(data.type==='greeting'){greeting=!greeting;updateControlUI();publishState()}
+ else if(data.type==='speak'&&typeof data.value==='string'){const text=data.value.trim().slice(0,160);if(text)speak(text)}
+ else if(data.type==='state-request')publishState();
+}
+if(controlChannel)controlChannel.onmessage=e=>handleDockCommand(e.data);
+updateControlUI();publishState();
+setInterval(()=>{refreshPomodoroState();updatePomodoroStatus();updateControlUI();publishState()},500);
+window.addEventListener('pagehide',()=>{if(micStream)micStream.getTracks().forEach(track=>track.stop())});
+
+function smooth(t){return t*t*(3-2*t)}
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ if(bubbleTimer>0){bubbleTimer-=dt;if(bubbleTimer<=0)bubble.classList.remove('show')}
+ blinkTimer-=dt;if(blinkTimer<=0){blink=1;blinkTimer=2.2+Math.random()*3}
+ if(blink>0){blink=Math.max(0,blink-dt*8);head.scale.y=1-.12*blink}
+ const bob=Math.sin(t*2.4)*.025;
+ let moveX=0,moveZ=0;
+ for(const direction of moveInputs.values()){moveX+=moveDirections[direction].x;moveZ+=moveDirections[direction].z}
+ const moveLength=Math.hypot(moveX,moveZ);
+ if(moveLength>0){
+   moveX/=moveLength;moveZ/=moveLength;
+   const speed=action==='run'?5.2:2.8;
+   baseX+=moveX*speed*dt;baseZ+=moveZ*speed*dt;
+   heading=Math.atan2(moveX,moveZ);
+   if(action!=='walk'&&action!=='run')setAction('walk');
+ }
+ resetPose();robot.position.x=THREE.MathUtils.damp(robot.position.x,baseX,3.2,dt);
+ robot.position.z=THREE.MathUtils.damp(robot.position.z,baseZ,3.2,dt);
+ robot.rotation.y=THREE.MathUtils.damp(robot.rotation.y,heading,3,dt);
+ robot.position.y=bob;
+ camera.position.x=THREE.MathUtils.damp(camera.position.x,robot.position.x,3.2,dt);
+ camera.position.z=THREE.MathUtils.damp(camera.position.z,robot.position.z+8.8,3.2,dt);
+ camera.position.y=THREE.MathUtils.damp(camera.position.y,2.2,3.2,dt);
+ camera.lookAt(robot.position.x,1.45,robot.position.z);
+ floorGrid.position.x=Math.round(robot.position.x/20)*20;
+ floorGrid.position.z=Math.round(robot.position.z/20)*20;
+ rim.position.set(robot.position.x+2,2.8,robot.position.z-2);
+ warm.position.set(robot.position.x-3,1.2,robot.position.z+3);
+ head.rotation.y=Math.sin(t*.8)*.12;head.rotation.z=Math.sin(t*1.4)*.025;
+ arms[0].rotation.z=-.08;arms[1].rotation.z=.08;
+ if(action==='idle'){
+   arms[0].rotation.z=-.12+Math.sin(t*1.5)*.04;arms[1].rotation.z=.12-Math.sin(t*1.5)*.04;
+ }else if(action==='walk'||action==='run'){
+   const speed=action==='run'?10:5;const amp=action==='run'?.65:.42;
+   legs.forEach((l,i)=>l.rotation.x=Math.sin(t*speed+i*Math.PI)*amp);
+   arms.forEach((a,i)=>a.rotation.x=Math.sin(t*speed+i*Math.PI+Math.PI)*amp*.8);
+   if(moveLength===0&&t-actionStart>2.6)setAction('idle');
+ }else if(action==='jump'){
+   const p=Math.min(1,(t-actionStart)/1.25);robot.position.y+=Math.sin(p*Math.PI)*.9;
+   arms.forEach((a,i)=>a.rotation.z=(i===0?1:-1)*(.35+Math.sin(p*Math.PI)*.75));
+   if(p>=1)setAction(auto?'idle':'idle');
+ }else if(action==='dance'){
+   robot.rotation.y=Math.sin(t*8)*.35;robot.rotation.z=Math.sin(t*8)*.12;
+   arms[0].rotation.z=Math.sin(t*8)*1.1;arms[1].rotation.z=-Math.sin(t*8+Math.PI)*1.1;
+   legs.forEach((l,i)=>l.rotation.x=Math.sin(t*8+i*Math.PI)*.5);
+   robot.position.y+=Math.abs(Math.sin(t*8))*.15;
+   if(t-actionStart>4)setAction('idle');
+ }else if(action==='wave'){
+   arms[1].rotation.z=-1.55+Math.sin(t*12)*.18;arms[1].rotation.x=-.25;
+   if(t-actionStart>2.8)setAction('idle');
+ }else if(action==='sleep'){
+   robot.position.y=-.12;robot.rotation.z=.08;head.rotation.z=.12;
+   arms[0].rotation.z=-.7;arms[1].rotation.z=.7;legs.forEach(l=>l.rotation.x=-.25);
+   eyes.forEach(e=>e.scale.y=.008);mouth.scale.set(.07,.018,.018);
+ }else if(action==='happy'){
+   robot.position.y+=Math.abs(Math.sin(t*9))*.18;arms.forEach((a,i)=>a.rotation.z=(i? -1:1)*.75);
+   if(t-actionStart>2.5)setAction('idle');
+ }else if(action==='sad'){
+   head.rotation.z=.18;arms[0].rotation.z=-.45;arms[1].rotation.z=.45;
+   if(t-actionStart>2.5)setAction('idle');
+ }else if(action==='surprise'){
+   head.rotation.x=-.15;arms[0].rotation.z=.9;arms[1].rotation.z=-.9;
+   if(t-actionStart>2)setAction('idle');
+ }else if(action==='wake'){
+   arms[0].rotation.z=Math.sin((t-actionStart)*5)*.5;arms[1].rotation.z=-Math.sin((t-actionStart)*5)*.5;
+   if(t-actionStart>1.5)setAction('idle');
+ }
+ if(voiceActive){mouth.scale.set(.11,.025+Math.abs(Math.sin(t*18))*.09,.018)}
+ else if(action!=='sleep'){mouth.scale.set(.11,.025,.018);eyes.forEach(e=>e.scale.y=.105)}
+ // Auto personality: choose a little idle action at random intervals.
+ if(auto&&action==='idle'&&Math.random()<dt*.035){
+   const choices=['wave','happy','walk','dance','surprise'];const pick=choices[Math.floor(Math.random()*choices.length)];
+   setAction(pick,({wave:2.8,happy:2.5,dance:4,surprise:2})[pick]||0);
+   if(pick==='wave'&&greeting&&Math.random()>.6)sayBubble('Hey there!');
+ }
+ ring.rotation.z=t*.25;ring.material.opacity=.38+Math.sin(t*2)*.12;
+ renderer.render(scene,camera);
+}
+animate();
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+window.addEventListener('resize',resize);
+</script>
+</body>
+</html>
