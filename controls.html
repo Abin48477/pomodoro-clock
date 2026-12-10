@@ -1,356 +1,150 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Pomodoro Controls — OBS Dock</title>
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #111827;
-            --panel: #1b2638;
-            --line: #334155;
-            --gold: #f7c85b;
-            --cyan: #52e6f2;
-            --purple: #a78bfa;
-            --muted: #9ca3af
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        body {
-            margin: 0;
-            padding: 16px;
-            background: var(--bg);
-            color: #f8fafc;
-            font: 14px/1.4 Segoe UI, Arial, sans-serif
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px
-        }
-
-        h1 {
-            font-size: 17px;
-            margin: 0
-        }
-
-        .status {
-            font-size: 11px;
-            color: var(--cyan);
-            letter-spacing: .12em
-        }
-
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 13px;
-            margin-bottom: 12px
-        }
-
-        .now {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px
-        }
-
-        .mode {
-            font-size: 12px;
-            color: var(--cyan);
-            letter-spacing: .13em;
-            font-weight: 800
-        }
-
-        .time {
-            font-size: 26px;
-            font-weight: 750;
-            font-variant-numeric: tabular-nums
-        }
-
-        .session {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 2px
-        }
-
-        .buttons {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr 1fr;
-            gap: 8px;
-            margin-top: 12px
-        }
-
-        button {
-            border: 1px solid var(--line);
-            background: #263449;
-            color: white;
-            border-radius: 8px;
-            padding: 10px 8px;
-            font-weight: 700;
-            cursor: pointer
-        }
-
-        button:hover {
-            filter: brightness(1.18)
-        }
-
-        button.primary {
-            background: var(--gold);
-            border-color: var(--gold);
-            color: #171717
-        }
-
-        button.cyan {
-            border-color: #287e88;
-            color: var(--cyan)
-        }
-
-        button.purple {
-            border-color: #6550a4;
-            color: #c4b5fd
-        }
-
-        h2 {
-            font-size: 12px;
-            color: #cbd5e1;
-            text-transform: uppercase;
-            letter-spacing: .13em;
-            margin: 0 0 11px
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px
-        }
-
-        label {
-            display: block;
-            color: #cbd5e1;
-            font-size: 12px;
-            margin-bottom: 5px
-        }
-
-        input[type=number] {
-            width: 100%;
-            background: #0f172a;
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            padding: 9px;
-            color: white;
-            font-size: 14px
-        }
-
-        small,
-        .hint {
-            color: var(--muted);
-            font-size: 11px
-        }
-
-        .presets {
-            display: flex;
-            gap: 7px;
-            flex-wrap: wrap;
-            margin-top: 12px
-        }
-
-        .presets button {
-            font-size: 12px;
-            padding: 7px 10px
-        }
-
-        .toggles {
-            display: grid;
-            gap: 10px
-        }
-
-        .toggle {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            color: #e2e8f0
-        }
-
-        .toggle input {
-            width: 17px;
-            height: 17px;
-            accent-color: var(--gold)
-        }
-
-        .hint {
-            line-height: 1.5
-        }
-
-        .footer {
-            color: #64748b;
-            text-align: center;
-            font-size: 10px;
-            margin: 14px 0 2px
-        }
-
-        @media(max-width:300px) {
-            body {
-                padding: 10px
-            }
-
-            .time {
-                font-size: 22px
-            }
-
-            .buttons {
-                grid-template-columns: 1fr 1fr
-            }
-
-            .buttons .primary {
-                grid-column: span 2
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OBS Pomodoro Dock</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101722;--card:#192436;--line:#344258;--cyan:#66e7f7;--gold:#f7c85b;--purple:#b09cff}
+    *{box-sizing:border-box}
+    body{margin:0;padding:10px;background:var(--bg);color:#f8fafc;font:12px/1.35 Segoe UI,Arial,sans-serif}
+    header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+    h1{margin:0;font-size:15px}
+    #connection{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
+    .card{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:9px;margin-bottom:8px}
+    .timer-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #mode{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.12em}
+    #session{color:#9fb1c3;font-size:10px;margin-top:2px}
+    #time{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+    .row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:8px}
+    .blot-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:#26364b;color:#f8fafc;font-weight:750;font-size:11px;cursor:pointer}
+    button:hover{filter:brightness(1.15)}
+    button.primary{background:var(--gold);border-color:var(--gold);color:#171717}
+    button.cyan{border-color:#287e88;color:var(--cyan)}
+    button.purple{border-color:#6550a4;color:#d3c7ff}
+    h2{margin:0 0 7px;color:#cbd5e1;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+    #dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:4px;justify-content:center;margin:7px 0}
+    #dpad button{min-height:34px;padding:0;font-size:15px}
+    #moveUp{grid-column:2}#moveLeft{grid-column:1;grid-row:2}#moveDown{grid-column:2;grid-row:2}#moveRight{grid-column:3;grid-row:2}
+    .small-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+    .outfit-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .outfit-row button.active{border-color:var(--cyan);color:var(--cyan)}
+    #say{display:grid;grid-template-columns:1fr 58px;gap:6px;margin-top:6px}
+    input{min-width:0;border:1px solid var(--line);border-radius:7px;background:#0e1725;color:white;padding:8px;font-size:11px}
+    @media(max-width:270px){body{padding:7px}.row{grid-template-columns:1fr 1fr}.row .primary{grid-column:span 2}}
+  </style>
 </head>
-
 <body>
-    <header>
-        <h1>◷ Pomodoro Controls</h1><span class="status" id="connection">READY</span>
-    </header>
-    <section class="card">
-        <div class="now">
-            <div>
-                <div class="mode" id="mode">FOCUS</div>
-                <div class="session" id="session">Session 1 · Paused</div>
-            </div>
-            <div class="time" id="time">25:00</div>
-        </div>
-        <div class="buttons"><button class="primary" id="start">▶ START</button><button id="reset">↺
-                RESET</button><button class="cyan" id="skip">SKIP ↠</button></div>
-    </section>
-    <section class="card">
-        <h2>Timer settings · minutes</h2>
-        <div class="grid">
-            <div><label for="focus">Focus</label><input id="focus" type="number" min="1" max="5940" value="25"></div>
-            <div><label for="short">Short break</label><input id="short" type="number" min="1" max="5940" value="5">
-            </div>
-            <div><label for="long">Long break</label><input id="long" type="number" min="1" max="5940" value="15"></div>
-            <div><label for="every">Long break every</label><input id="every" type="number" min="1" max="20"
-                    value="4"><small>Focus sessions</small></div>
-        </div>
-        <div class="presets"><button data-preset="25,5,15">25 / 5 / 15</button><button data-preset="50,10,20">50 / 10 /
-                20</button><button data-preset="90,15,30">90 / 15 / 30</button></div>
-        <button id="apply" class="purple" style="width:100%;margin-top:10px">APPLY SETTINGS</button>
-    </section>
-    <section class="card">
-        <h2>Automation</h2>
-        <div class="toggles">
-            <label class="toggle">Automatically switch sessions <input id="autoSwitch" type="checkbox" checked></label>
-            <label class="toggle">Auto-start next session <input id="autoStart" type="checkbox"></label>
-        </div>
-        <p class="hint">Enable both options to switch and start each session automatically. Automation toggles apply immediately.</p>
-    </section>
-    <section class="card">
-        <h2>Completion bell</h2>
-        <p class="hint" id="localBellStatus">The local completion bell unlocks when you press START.</p>
-    </section>
-    <section class="card">
-        <h2>Quick mode</h2>
-        <div class="buttons"><button class="cyan" id="focusMode">FOCUS</button><button
-                id="shortMode">SHORT</button><button class="purple" id="longMode">LONG</button></div>
-    </section>
-    <p class="hint">Shortcuts: Space = start/pause · R = reset · N = skip · F = focus · B = short break · L = long
-        break.</p>
-    <div class="footer">CLOCK AND CONTROLS ARE SEPARATE</div>
-    <script>
-        (() => {
-            const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3', base = {mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4, session: 1, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: false, completionAt: null};
-            let s = {...base}, lastSettings = null, lastCompletionAt = null, audioContext = null; const $ = id => document.getElementById(id);
-            const read = () => {try {return JSON.parse(localStorage.getItem(SK)) || null} catch (e) {return null} };
-            function send(action, extra = {}) {localStorage.setItem(CK, JSON.stringify({action, ...extra, stamp: Date.now()}))}
-            function unlockLocalBell() {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) {$('localBellStatus').textContent = 'Completion sound is not supported in this browser.'; return}
-                try {
-                    if (!audioContext) audioContext = new AudioContextClass();
-                    audioContext.resume().then(() => {
-                        $('localBellStatus').textContent = audioContext.state === 'running' ? 'Local completion bell is ready.' : 'Press START again to enable the local bell.';
-                        if (audioContext.state !== 'running') console.error('The local audio context remains suspended.');
-                    }).catch(error => {
-                        $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
-                        console.error('Could not enable the local completion bell.', error);
-                    });
-                } catch (error) {
-                    $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
-                    console.error('Could not create audio for the local completion bell.', error);
-                }
-            }
-            function ringBell() {
-                if (!audioContext) return;
-                const play = () => {
-                    if (audioContext.state !== 'running') {
-                        $('localBellStatus').textContent = 'Local bell is suspended. Press START to enable it.';
-                        return;
-                    }
-                    const now = audioContext.currentTime;
-                    [880, 1174, 1568].forEach((frequency, index) => {
-                        const start = now + index * 0.16, oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
-                        oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(frequency, start);
-                        gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.25);
-                        oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(start); oscillator.stop(start + 1.3);
-                    });
-                };
-                if (audioContext.state === 'running') play();
-                else audioContext.resume().then(play).catch(error => {
-                    $('localBellStatus').textContent = 'Local bell could not play. Press START to retry.';
-                    console.error('Could not play the local completion bell.', error);
-                });
-            }
-            function fmt(n) {n = Math.max(0, n); let h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), x = n % 60; return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`}
-            function render() {
-                let rem = s.running && s.endAt ? Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) : s.remaining;
-                $('time').textContent = fmt(rem); $('mode').textContent = s.mode === 'focus' ? 'FOCUS' : s.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK';
-                $('session').textContent = `Session ${s.session} · ${s.running ? 'Running' : 'Paused'}`; $('start').textContent = s.running ? 'Ⅱ PAUSE' : '▶ START'; $('connection').textContent = 'SYNCED';
-                if (!lastSettings || s.focusMin !== lastSettings.focusMin) $('focus').value = s.focusMin;
-                if (!lastSettings || s.shortMin !== lastSettings.shortMin) $('short').value = s.shortMin;
-                if (!lastSettings || s.longMin !== lastSettings.longMin) $('long').value = s.longMin;
-                if (!lastSettings || s.longEvery !== lastSettings.longEvery) $('every').value = s.longEvery;
-                if (!lastSettings || s.autoSwitch !== lastSettings.autoSwitch) $('autoSwitch').checked = s.autoSwitch;
-                if (!lastSettings || s.autoStart !== lastSettings.autoStart) $('autoStart').checked = s.autoStart;
-                lastSettings = {focusMin: s.focusMin, shortMin: s.shortMin, longMin: s.longMin, longEvery: s.longEvery, autoSwitch: s.autoSwitch, autoStart: s.autoStart};
-            }
-            function receiveState(v) {
-                if (!v) return;
-                const next = {...base, ...v};
-                if (next.completionAt !== null && next.completionAt !== lastCompletionAt) ringBell();
-                lastCompletionAt = next.completionAt;
-                s = next; render();
-            }
-            function apply() {
-                let a = {focusMin: +$('focus').value, shortMin: +$('short').value, longMin: +$('long').value, longEvery: +$('every').value, autoSwitch: $('autoSwitch').checked, autoStart: $('autoStart').checked};
-                if ([a.focusMin, a.shortMin, a.longMin, a.longEvery].some(v => !Number.isFinite(v) || v < 1)) {alert('Enter valid values of at least 1.'); return } send('settings', {settings: a})
-            }
-            $('start').onclick = () => {unlockLocalBell(); send(s.running ? 'pause' : 'start')}; $('reset').onclick = () => send('reset'); $('skip').onclick = () => send('skip'); $('apply').onclick = apply;
-            $('autoSwitch').onchange = () => send('settings', {settings: {autoSwitch: $('autoSwitch').checked}});
-            $('autoStart').onchange = () => send('settings', {settings: {autoStart: $('autoStart').checked}});
-            $('focusMode').onclick = () => send('mode', {mode: 'focus'}); $('shortMode').onclick = () => send('mode', {mode: 'short'}); $('longMode').onclick = () => send('mode', {mode: 'long'});
-            document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {let [f, sh, l] = b.dataset.preset.split(',').map(Number); $('focus').value = f; $('short').value = sh; $('long').value = l; apply()});
-            window.addEventListener('storage', e => {if (e.key === SK) receiveState(read())});
-            let v = read(); if (v) s = {...base, ...v}; else localStorage.setItem(SK, JSON.stringify(s));
-            lastCompletionAt = s.completionAt; render();
-            setInterval(() => receiveState(read()), 300);
-            document.addEventListener('keydown', e => {
-                if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return; let k = e.key.toLowerCase();
-                if (k === ' ') {e.preventDefault(); unlockLocalBell(); send(s.running ? 'pause' : 'start')} if (k === 'r') send('reset'); if (k === 'n') send('skip');
-                if (k === 'f') send('mode', {mode: 'focus'}); if (k === 'b') send('mode', {mode: 'short'}); if (k === 'l') send('mode', {mode: 'long'})
-            });
-        })();
-    </script>
-</body>
+  <header>
+    <h1>Pomodoro + Blot</h1>
+    <span id="connection">WAITING</span>
+  </header>
 
+  <section class="card">
+    <div class="timer-row">
+      <div><div id="mode">FOCUS</div><div id="session">Session 1 · Paused</div></div>
+      <div id="time">25:00</div>
+    </div>
+    <div class="row">
+      <button class="primary" id="start">START</button>
+      <button id="reset">RESET</button>
+      <button class="cyan" id="skip">SKIP</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Blot</h2>
+    <div class="blot-row">
+      <button data-blot="idle">Idle</button>
+      <button data-blot="walk">Walk</button>
+      <button data-blot="run">Run</button>
+      <button data-blot="jump">Jump</button>
+      <button data-blot="dance">Dance</button>
+      <button data-blot="wave">Wave</button>
+      <button data-blot="happy">Happy</button>
+      <button data-blot="surprise">Surprise</button>
+      <button data-blot="sleep">Sleep</button>
+    </div>
+    <div id="dpad" aria-label="Move Blot">
+      <button id="moveUp" data-move="up" aria-label="Move forward">↑</button>
+      <button id="moveLeft" data-move="left" aria-label="Move left">←</button>
+      <button id="moveDown" data-move="down" aria-label="Move back">↓</button>
+      <button id="moveRight" data-move="right" aria-label="Move right">→</button>
+    </div>
+    <div class="small-row">
+      <button id="center">CENTER</button>
+      <button id="wake">WAKE</button>
+    </div>
+    <div class="outfit-row" style="margin-top:6px">
+      <button data-outfit="classic" class="active">CLASSIC</button>
+      <button data-outfit="fur">BLACK FUR</button>
+    </div>
+    <div id="say">
+      <input id="speechText" maxlength="160" placeholder="Blot says…">
+      <button class="purple" id="speak">SAY</button>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+      const STATE_KEY='pomodoro_obs_state_v3';
+      const COMMAND_KEY='pomodoro_obs_command_v3';
+      const blotChannel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('blot-controls');
+      const $=id=>document.getElementById(id);
+      let state=null;
+      const read=()=>{try{return JSON.parse(localStorage.getItem(STATE_KEY)||'null')}catch(error){console.error('Could not read Pomodoro state.',error);return null}};
+      function sendTimer(action,extra={}){localStorage.setItem(COMMAND_KEY,JSON.stringify({action,...extra,stamp:Date.now()}))}
+      function sendBlot(command){if(blotChannel)blotChannel.postMessage({type:'command',command})}
+      function remaining(){
+        if(!state)return 0;
+        if(state.running&&Number.isFinite(Number(state.endAt)))return Math.max(0,Math.ceil((Number(state.endAt)-Date.now())/1000));
+        return Math.max(0,Number(state.remaining)||0);
+      }
+      function fmt(seconds){
+        seconds=Math.max(0,seconds);const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;
+        return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      }
+      function render(){
+        if(!state){$('connection').textContent='WAITING';return}
+        $('connection').textContent='SYNCED';
+        $('time').textContent=fmt(remaining());
+        $('mode').textContent=['short','long','break'].includes(state.mode)?(state.mode==='long'?'LONG BREAK':'SHORT BREAK'):'FOCUS';
+        $('session').textContent=`Session ${state.session||1} · ${state.running?'Running':'Paused'}`;
+        $('start').textContent=state.running?'Ⅱ PAUSE':'▶ START';
+        if(blotChannel)sendBlot({type:'pomodoro-state',value:state});
+      }
+      function refresh(){state=read();render()}
+      $('start').onclick=()=>sendTimer(state&&state.running?'pause':'start');
+      $('reset').onclick=()=>sendTimer('reset');
+      $('skip').onclick=()=>sendTimer('skip');
+      document.querySelectorAll('[data-blot]').forEach(button=>button.onclick=()=>sendBlot({type:'action',value:button.dataset.blot}));
+      document.querySelectorAll('[data-move]').forEach(button=>{
+        const release=()=>sendBlot({type:'move-stop',key:button.dataset.move});
+        button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);sendBlot({type:'move-start',key:button.dataset.move,value:button.dataset.move})};
+        button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;
+      });
+      $('center').onclick=()=>sendBlot({type:'center'});
+      $('wake').onclick=()=>sendBlot({type:'action',value:'wake'});
+      document.querySelectorAll('[data-outfit]').forEach(button=>button.onclick=()=>{
+        document.querySelectorAll('[data-outfit]').forEach(item=>item.classList.toggle('active',item===button));
+        sendBlot({type:'outfit',value:button.dataset.outfit});
+      });
+      $('speak').onclick=()=>{const text=$('speechText').value.trim();if(text)sendBlot({type:'speak',value:text})};
+      $('speechText').onkeydown=e=>{if(e.key==='Enter')$('speak').click()};
+      window.addEventListener('storage',event=>{if(event.key===STATE_KEY)refresh()});
+      document.addEventListener('keydown',e=>{
+        if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+        const key=e.key.toLowerCase();
+        if(key===' ') {e.preventDefault();sendTimer(state&&state.running?'pause':'start')}
+        if(key==='f')sendTimer('mode',{mode:'focus'});
+        if(key==='b')sendTimer('mode',{mode:'short'});
+        if(key==='l')sendTimer('mode',{mode:'long'});
+      });
+      refresh();
+      setInterval(refresh,300);
+    })();
+  </script>
+</body>
 </html>
