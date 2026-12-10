@@ -1,49 +1,155 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>OBS Pomodoro Dock</title>
   <style>
-    :root{color-scheme:dark;--bg:#101722;--card:#192436;--line:#344258;--cyan:#66e7f7;--gold:#f7c85b;--purple:#b09cff}
-    *{box-sizing:border-box}
-    body{margin:0;padding:10px;background:var(--bg);color:#f8fafc;font:12px/1.35 Segoe UI,Arial,sans-serif}
-    header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
-    h1{margin:0;font-size:15px}
-    #connection{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
-    .card{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:9px;margin-bottom:8px}
-    .timer-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    #mode{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.12em}
-    #session{color:#9fb1c3;font-size:10px;margin-top:2px}
-    #time{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
-    .row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:8px}
-    .blot-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-    button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:#26364b;color:#f8fafc;font-weight:750;font-size:11px;cursor:pointer}
-    button:hover{filter:brightness(1.15)}
-    button.primary{background:var(--gold);border-color:var(--gold);color:#171717}
-    button.cyan{border-color:#287e88;color:var(--cyan)}
-    button.purple{border-color:#6550a4;color:#d3c7ff}
-    h2{margin:0 0 7px;color:#cbd5e1;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
-    #dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:4px;justify-content:center;margin:7px 0}
-    #dpad button{min-height:34px;padding:0;font-size:15px}
-    #moveUp{grid-column:2}#moveLeft{grid-column:1;grid-row:2}#moveDown{grid-column:2;grid-row:2}#moveRight{grid-column:3;grid-row:2}
-    .small-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-    .outfit-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .outfit-row button.active{border-color:var(--cyan);color:var(--cyan)}
-    #say{display:grid;grid-template-columns:1fr 58px;gap:6px;margin-top:6px}
-    input{min-width:0;border:1px solid var(--line);border-radius:7px;background:#0e1725;color:white;padding:8px;font-size:11px}
-    @media(max-width:270px){body{padding:7px}.row{grid-template-columns:1fr 1fr}.row .primary{grid-column:span 2}}
+    :root {
+      color-scheme: dark;
+      --bg: #101722;
+      --card: #192436;
+      --line: #344258;
+      --cyan: #66e7f7;
+      --gold: #f7c85b;
+      --purple: #b09cff
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: #f8fafc;
+      font: 12px/1.35 Segoe UI, Arial, sans-serif
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 8px
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px
+    }
+
+    #connection {
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--card);
+      padding: 9px;
+      margin-bottom: 8px
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    #mode {
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .12em
+    }
+
+    #session {
+      color: #9fb1c3;
+      font-size: 10px;
+      margin-top: 2px
+    }
+
+    #time {
+      font-size: 25px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #26364b;
+      color: #f8fafc;
+      font-weight: 750;
+      font-size: 11px;
+      cursor: pointer
+    }
+
+    button:hover {
+      filter: brightness(1.15)
+    }
+
+    button.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #171717
+    }
+
+    button.cyan {
+      border-color: #287e88;
+      color: var(--cyan)
+    }
+
+    h2 {
+      margin: 0 0 7px;
+      color: #cbd5e1;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em
+    }
+
+    @media(max-width:270px) {
+      body {
+        padding: 7px
+      }
+
+      .row {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .row .primary {
+        grid-column: span 2
+      }
+    }
   </style>
 </head>
+
 <body>
   <header>
-    <h1>Pomodoro + Blot</h1>
+    <h1>Pomodoro Controls</h1>
     <span id="connection">WAITING</span>
   </header>
 
   <section class="card">
     <div class="timer-row">
-      <div><div id="mode">FOCUS</div><div id="session">Session 1 · Paused</div></div>
+      <div>
+        <div id="mode">FOCUS</div>
+        <div id="session">Session 1 · Paused</div>
+      </div>
       <div id="time">25:00</div>
     </div>
     <div class="row">
@@ -53,98 +159,49 @@
     </div>
   </section>
 
-  <section class="card">
-    <h2>Blot</h2>
-    <div class="blot-row">
-      <button data-blot="idle">Idle</button>
-      <button data-blot="walk">Walk</button>
-      <button data-blot="run">Run</button>
-      <button data-blot="jump">Jump</button>
-      <button data-blot="dance">Dance</button>
-      <button data-blot="wave">Wave</button>
-      <button data-blot="happy">Happy</button>
-      <button data-blot="surprise">Surprise</button>
-      <button data-blot="sleep">Sleep</button>
-    </div>
-    <div id="dpad" aria-label="Move Blot">
-      <button id="moveUp" data-move="up" aria-label="Move forward">↑</button>
-      <button id="moveLeft" data-move="left" aria-label="Move left">←</button>
-      <button id="moveDown" data-move="down" aria-label="Move back">↓</button>
-      <button id="moveRight" data-move="right" aria-label="Move right">→</button>
-    </div>
-    <div class="small-row">
-      <button id="center">CENTER</button>
-      <button id="wake">WAKE</button>
-    </div>
-    <div class="outfit-row" style="margin-top:6px">
-      <button data-outfit="classic" class="active">CLASSIC</button>
-      <button data-outfit="fur">BLACK FUR</button>
-    </div>
-    <div id="say">
-      <input id="speechText" maxlength="160" placeholder="Blot says…">
-      <button class="purple" id="speak">SAY</button>
-    </div>
-  </section>
-
   <script>
     (() => {
       'use strict';
-      const STATE_KEY='pomodoro_obs_state_v3';
-      const COMMAND_KEY='pomodoro_obs_command_v3';
-      const blotChannel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('blot-controls');
-      const $=id=>document.getElementById(id);
-      let state=null;
-      const read=()=>{try{return JSON.parse(localStorage.getItem(STATE_KEY)||'null')}catch(error){console.error('Could not read Pomodoro state.',error);return null}};
-      function sendTimer(action,extra={}){localStorage.setItem(COMMAND_KEY,JSON.stringify({action,...extra,stamp:Date.now()}))}
-      function sendBlot(command){if(blotChannel)blotChannel.postMessage({type:'command',command})}
-      function remaining(){
-        if(!state)return 0;
-        if(state.running&&Number.isFinite(Number(state.endAt)))return Math.max(0,Math.ceil((Number(state.endAt)-Date.now())/1000));
-        return Math.max(0,Number(state.remaining)||0);
+      const STATE_KEY = 'pomodoro_obs_state_v3';
+      const COMMAND_KEY = 'pomodoro_obs_command_v3';
+      const $ = id => document.getElementById(id);
+      let state = null;
+      const read = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || 'null') } catch (error) { console.error('Could not read Pomodoro state.', error); return null } };
+      function sendTimer(action, extra = {}) { localStorage.setItem(COMMAND_KEY, JSON.stringify({ action, ...extra, stamp: Date.now() })) }
+      function remaining() {
+        if (!state) return 0;
+        if (state.running && Number.isFinite(Number(state.endAt))) return Math.max(0, Math.ceil((Number(state.endAt) - Date.now()) / 1000));
+        return Math.max(0, Number(state.remaining) || 0);
       }
-      function fmt(seconds){
-        seconds=Math.max(0,seconds);const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;
-        return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      function fmt(seconds) {
+        seconds = Math.max(0, seconds); const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+        return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
-      function render(){
-        if(!state){$('connection').textContent='WAITING';return}
-        $('connection').textContent='SYNCED';
-        $('time').textContent=fmt(remaining());
-        $('mode').textContent=['short','long','break'].includes(state.mode)?(state.mode==='long'?'LONG BREAK':'SHORT BREAK'):'FOCUS';
-        $('session').textContent=`Session ${state.session||1} · ${state.running?'Running':'Paused'}`;
-        $('start').textContent=state.running?'Ⅱ PAUSE':'▶ START';
-        if(blotChannel)sendBlot({type:'pomodoro-state',value:state});
+      function render() {
+        if (!state) { $('connection').textContent = 'WAITING'; return }
+        $('connection').textContent = 'SYNCED';
+        $('time').textContent = fmt(remaining());
+        $('mode').textContent = ['short', 'long', 'break'].includes(state.mode) ? (state.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK') : 'FOCUS';
+        $('session').textContent = `Session ${state.session || 1} · ${state.running ? 'Running' : 'Paused'}`;
+        $('start').textContent = state.running ? 'Ⅱ PAUSE' : '▶ START';
       }
-      function refresh(){state=read();render()}
-      $('start').onclick=()=>sendTimer(state&&state.running?'pause':'start');
-      $('reset').onclick=()=>sendTimer('reset');
-      $('skip').onclick=()=>sendTimer('skip');
-      document.querySelectorAll('[data-blot]').forEach(button=>button.onclick=()=>sendBlot({type:'action',value:button.dataset.blot}));
-      document.querySelectorAll('[data-move]').forEach(button=>{
-        const release=()=>sendBlot({type:'move-stop',key:button.dataset.move});
-        button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);sendBlot({type:'move-start',key:button.dataset.move,value:button.dataset.move})};
-        button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;
-      });
-      $('center').onclick=()=>sendBlot({type:'center'});
-      $('wake').onclick=()=>sendBlot({type:'action',value:'wake'});
-      document.querySelectorAll('[data-outfit]').forEach(button=>button.onclick=()=>{
-        document.querySelectorAll('[data-outfit]').forEach(item=>item.classList.toggle('active',item===button));
-        sendBlot({type:'outfit',value:button.dataset.outfit});
-      });
-      $('speak').onclick=()=>{const text=$('speechText').value.trim();if(text)sendBlot({type:'speak',value:text})};
-      $('speechText').onkeydown=e=>{if(e.key==='Enter')$('speak').click()};
-      window.addEventListener('storage',event=>{if(event.key===STATE_KEY)refresh()});
-      document.addEventListener('keydown',e=>{
-        if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
-        const key=e.key.toLowerCase();
-        if(key===' ') {e.preventDefault();sendTimer(state&&state.running?'pause':'start')}
-        if(key==='f')sendTimer('mode',{mode:'focus'});
-        if(key==='b')sendTimer('mode',{mode:'short'});
-        if(key==='l')sendTimer('mode',{mode:'long'});
+      function refresh() { state = read(); render() }
+      $('start').onclick = () => sendTimer(state && state.running ? 'pause' : 'start');
+      $('reset').onclick = () => sendTimer('reset');
+      $('skip').onclick = () => sendTimer('skip');
+      window.addEventListener('storage', event => { if (event.key === STATE_KEY) refresh() });
+      document.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const key = e.key.toLowerCase();
+        if (key === ' ') { e.preventDefault(); sendTimer(state && state.running ? 'pause' : 'start') }
+        if (key === 'f') sendTimer('mode', { mode: 'focus' });
+        if (key === 'b') sendTimer('mode', { mode: 'short' });
+        if (key === 'l') sendTimer('mode', { mode: 'long' });
       });
       refresh();
-      setInterval(refresh,300);
+      setInterval(refresh, 300);
     })();
   </script>
 </body>
+
 </html>

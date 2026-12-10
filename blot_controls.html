@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OBS Blot Controls</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101722;--card:#192436;--line:#344258;--cyan:#66e7f7;--purple:#b09cff}
+    *{box-sizing:border-box}
+    body{margin:0;padding:10px;background:var(--bg);color:#f8fafc;font:12px/1.35 Segoe UI,Arial,sans-serif}
+    header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+    h1{margin:0;font-size:15px}
+    #connection{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
+    .card{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:9px;margin-bottom:8px}
+    h2{margin:0 0 7px;color:#cbd5e1;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+    button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:#26364b;color:#f8fafc;font-weight:750;font-size:11px;cursor:pointer}
+    button:hover{filter:brightness(1.15)}
+    button.purple{border-color:#6550a4;color:#d3c7ff}
+    .action-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    #dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:4px;justify-content:center;margin:7px 0}
+    #dpad button{min-height:34px;padding:0;font-size:15px}
+    #moveUp{grid-column:2}#moveLeft{grid-column:1;grid-row:2}#moveDown{grid-column:2;grid-row:2}#moveRight{grid-column:3;grid-row:2}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+    .outfit-row button.active{border-color:var(--cyan);color:var(--cyan)}
+    #say{display:grid;grid-template-columns:1fr 58px;gap:6px;margin-top:6px}
+    input{min-width:0;border:1px solid var(--line);border-radius:7px;background:#0e1725;color:white;padding:8px;font-size:11px}
+  </style>
+</head>
+<body>
+  <header><h1>Blot Controls</h1><span id="connection">READY</span></header>
+  <section class="card">
+    <h2>Actions</h2>
+    <div class="action-row">
+      <button data-blot="idle">Idle</button><button data-blot="walk">Walk</button><button data-blot="run">Run</button>
+      <button data-blot="jump">Jump</button><button data-blot="dance">Dance</button><button data-blot="wave">Wave</button>
+      <button data-blot="happy">Happy</button><button data-blot="surprise">Surprise</button><button data-blot="sleep">Sleep</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Movement</h2>
+    <div id="dpad" aria-label="Move Blot">
+      <button id="moveUp" data-move="up" aria-label="Move forward">↑</button>
+      <button id="moveLeft" data-move="left" aria-label="Move left">←</button>
+      <button id="moveDown" data-move="down" aria-label="Move back">↓</button>
+      <button id="moveRight" data-move="right" aria-label="Move right">→</button>
+    </div>
+    <div class="two-col"><button id="center">CENTER</button><button id="wake">WAKE</button></div>
+  </section>
+  <section class="card">
+    <h2>Outfit</h2>
+    <div class="two-col outfit-row">
+      <button data-outfit="classic" class="active">CLASSIC</button><button data-outfit="fur">BLACK FUR</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Speech</h2>
+    <div id="say"><input id="speechText" maxlength="160" placeholder="Message for Blot…"><button class="purple" id="speak">SAY</button></div>
+  </section>
+  <script>
+    (()=>{
+      'use strict';
+      const channel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('blot-controls');
+      const send=command=>{if(channel)channel.postMessage({type:'command',command})};
+      const connection=document.getElementById('connection');
+      if(!channel)connection.textContent='UNSUPPORTED';
+      document.querySelectorAll('[data-blot]').forEach(button=>button.onclick=()=>send({type:'action',value:button.dataset.blot}));
+      document.querySelectorAll('[data-move]').forEach(button=>{
+        const release=()=>send({type:'move-stop',key:button.dataset.move});
+        button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);send({type:'move-start',key:button.dataset.move,value:button.dataset.move})};
+        button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;
+      });
+      document.getElementById('center').onclick=()=>send({type:'center'});
+      document.getElementById('wake').onclick=()=>send({type:'action',value:'wake'});
+      document.querySelectorAll('[data-outfit]').forEach(button=>button.onclick=()=>{
+        document.querySelectorAll('[data-outfit]').forEach(item=>item.classList.toggle('active',item===button));
+        send({type:'outfit',value:button.dataset.outfit});
+      });
+      const speak=()=>{const input=document.getElementById('speechText'),text=input.value.trim();if(text)send({type:'speak',value:text})};
+      document.getElementById('speak').onclick=speak;
+      document.getElementById('speechText').onkeydown=e=>{if(e.key==='Enter')speak()};
+    })();
+  </script>
+</body>
+</html>
