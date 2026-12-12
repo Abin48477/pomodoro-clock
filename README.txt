@@ -54,20 +54,23 @@ Use the Pomodoro Controls dock for timer actions and the Blot Controls dock for
 pet actions. The Blot scene receives commands from its dock through BroadcastChannel.
 
 POMODORO OPTIONS
-The Pomodoro Controls dock can start, pause, reset, skip, or add/remove 1 or 5
-minutes from the current session. Set focus, short break, and long break lengths
+The Pomodoro Controls dock can start, pause, reset the current timer, start a new
+cycle (resetting progress to Session 1), skip, or add/remove 1 or 5 minutes from
+the current session. Set focus, short break, and long break lengths
 in minutes or seconds, choose how often to take a long break, and enable automatic
 session switching or automatic starts. Auto-start runs the full focus-to-break-to-focus
 cycle and automatically enables session switching. The sound toggle controls the
-completion bell; use Test Bell after enabling the stream bell on the clock overlay.
+local controls dock sound only; it does not mute the stream bell.
 
 POMODORO CYCLE
 The default cycle is 25 minutes of focus, a 5-minute short break after each focus, and a 15-minute long break after every fourth completed focus. Automatic switching and auto-start are enabled by default, so the full cycle continues after you press START. Turn either automation toggle off to pause between sessions. Timer duration changes still require APPLY SETTINGS.
 
 COMPLETION BELL
-For the stream, use OBS Browser Source > Interact and click "Enable stream bell"
-once after loading the clock. With "Control audio via OBS" enabled, the clock
-bell rings when a focus or break session ends.
+In the clock Browser Source properties, enable "Control audio via OBS". Make sure
+the Pomodoro Clock source is unmuted in the OBS Audio Mixer. Then use Browser
+Source > Interact and click "Enable stream bell" once after loading the clock.
+The stream bell is independent of the controls dock's Local Sound toggle. Use
+Test Bell to check the local preview and send a test to the clock source.
 
 VISUAL DETAILS
 The clock keeps the original gold, cyan and purple premium design, with a layered metallic case, dimensional sidewall, glass sheen and subtle 3D perspective movement. The face stays readable during the slow angle changes.

@@ -43,6 +43,7 @@
   <section class="card" aria-label="Timer controls">
     <div class="timer-row"><div><div id="mode">FOCUS</div><div id="session">Session 1 · Paused</div></div><div id="time">25:00</div></div>
     <div class="row"><button class="primary" id="start" type="button">▶ START</button><button id="reset" type="button">RESET</button><button class="cyan" id="skip" type="button">SKIP SESSION</button></div>
+    <div class="row"><button class="purple" id="newCycle" type="button">NEW CYCLE · RESET PROGRESS</button></div>
     <div class="row four"><button type="button" data-add="-300">−5 MIN</button><button type="button" data-add="-60">−1 MIN</button><button type="button" data-add="60">+1 MIN</button><button type="button" data-add="300">+5 MIN</button></div>
   </section>
   <section class="card">
@@ -55,9 +56,9 @@
     </div>
     <p class="hint">Standard cycle: focus → short break; a long break follows every fourth completed focus. Auto-start and auto-switch are on by default. 0.1 seconds is 100 ms.</p>
     <div class="row"><button type="button" data-preset="1,1,1" data-unit="seconds">1 SEC TEST</button><button type="button" data-preset="5,5,5" data-unit="seconds">5 SEC TEST</button><button type="button" data-preset="25,5,15" data-unit="minutes">25 / 5 / 15 MIN</button></div>
-    <div class="row"><button class="purple" id="apply" type="button">APPLY SETTINGS</button><button id="bell" type="button">TEST BELL</button><button id="mute" type="button">SOUND ON</button></div>
+    <div class="row"><button class="purple" id="apply" type="button">APPLY SETTINGS</button><button id="bell" type="button">TEST BELL</button><button id="mute" type="button">LOCAL SOUND ON</button></div>
     <p class="hint" id="settingsStatus" aria-live="polite"></p>
-    <p class="hint" id="localBellStatus" aria-live="polite">Bell rings when a session ends. Start unlocks sound; Test Bell checks it now.</p>
+    <p class="hint" id="localBellStatus" aria-live="polite">Local Sound only controls this dock. The stream bell is independent; enable it on the clock source in OBS. Start unlocks local sound; Test Bell previews locally and requests a clock test.</p>
   </section>
   <section class="card">
     <h2>Automation</h2>
@@ -162,7 +163,7 @@
         $('session').textContent = `Session ${state.session || 1} · ${state.running ? 'Running' : 'Paused'}`;
         $('start').textContent = state.running ? 'Ⅱ PAUSE' : '▶ START';
         if (!lastSettings || state.soundOn !== lastSettings.soundOn) {
-          $('mute').textContent = state.soundOn === false ? 'SOUND OFF' : 'SOUND ON';
+          $('mute').textContent = state.soundOn === false ? 'LOCAL SOUND OFF' : 'LOCAL SOUND ON';
           $('mute').classList.toggle('active', state.soundOn === false);
         }
         if (!lastSettings || state.focusMin !== lastSettings.focusMin || state.focusSec !== lastSettings.focusSec || state.focusUnit !== lastSettings.focusUnit) {
@@ -231,6 +232,7 @@
       }
       $('start').onclick = () => {unlockLocalBell(); send(state.running ? 'pause' : 'start')};
       $('reset').onclick = () => send('reset');
+      $('newCycle').onclick = () => send('newCycle');
       $('skip').onclick = () => send('skip');
       document.querySelectorAll('[data-add]').forEach(button => button.onclick = () => send('adjust', {seconds: Number(button.dataset.add)}));
       $('apply').onclick = applySettings;

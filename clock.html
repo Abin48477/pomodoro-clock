@@ -457,8 +457,8 @@
         const ratio = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
         progress.style.strokeDashoffset = String(circumference * (1 - ratio));
       }
-      function playBell(force = false) {
-        if (!audioContext || (!force && state.soundOn === false)) return;
+      function playBell() {
+        if (!audioContext) return;
         const play = () => {
           if (audioContext.state !== 'running') {
             soundEnable.textContent = '🔔 Stream bell suspended — click to enable';
@@ -506,7 +506,7 @@
             if (audioContext.state === 'running') {
               soundEnable.textContent = '🔔 Stream bell enabled';
               soundEnable.setAttribute('aria-pressed', 'true');
-              playBell(true);
+              playBell();
             } else {
               soundEnable.textContent = '🔔 Stream bell suspended — click to retry';
               console.error('The stream audio context remains suspended.');
@@ -614,6 +614,18 @@
           case 'start': start(); break;
           case 'pause': pause(); break;
           case 'reset': reset(); break;
+          case 'newCycle':
+            stopInterval();
+            state.mode = 'focus';
+            state.session = 1;
+            state.completed = 0;
+            state.running = false;
+            state.endAt = null;
+            state.remaining = secondsFor('focus');
+            completionHandled = false;
+            status.textContent = 'NEW POMODORO CYCLE';
+            render(); saveState();
+            break;
           case 'skip':
             nextMode(); render(); saveState();
             break;
@@ -632,12 +644,8 @@
             break;
           }
           case 'testBell':
-            playBell(true);
+            playBell();
             break;
-          case 'testBell': {
-            if (audioContext) playBell(true);
-            break;
-          }
         }
       }
       function receiveCommand(raw) {
