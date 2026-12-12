@@ -1,416 +1,297 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Pomodoro Controls — OBS Dock</title>
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #111827;
-            --panel: #1b2638;
-            --line: #334155;
-            --gold: #f7c85b;
-            --cyan: #52e6f2;
-            --purple: #a78bfa;
-            --muted: #9ca3af
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        body {
-            margin: 0;
-            padding: 16px;
-            background: var(--bg);
-            color: #f8fafc;
-            font: 14px/1.4 Segoe UI, Arial, sans-serif
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px
-        }
-
-        h1 {
-            font-size: 17px;
-            margin: 0
-        }
-
-        .status {
-            font-size: 11px;
-            color: var(--cyan);
-            letter-spacing: .12em
-        }
-
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 13px;
-            margin-bottom: 12px
-        }
-
-        .now {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px
-        }
-
-        .mode {
-            font-size: 12px;
-            color: var(--cyan);
-            letter-spacing: .13em;
-            font-weight: 800
-        }
-
-        .time {
-            font-size: 26px;
-            font-weight: 750;
-            font-variant-numeric: tabular-nums
-        }
-
-        .session {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 2px
-        }
-
-        .buttons {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr 1fr;
-            gap: 8px;
-            margin-top: 12px
-        }
-
-        button {
-            border: 1px solid var(--line);
-            background: #263449;
-            color: white;
-            border-radius: 8px;
-            padding: 10px 8px;
-            font-weight: 700;
-            cursor: pointer
-        }
-
-        button:hover {
-            filter: brightness(1.18)
-        }
-
-        button.primary {
-            background: var(--gold);
-            border-color: var(--gold);
-            color: #171717
-        }
-
-        button.cyan {
-            border-color: #287e88;
-            color: var(--cyan)
-        }
-
-        button.purple {
-            border-color: #6550a4;
-            color: #c4b5fd
-        }
-
-        h2 {
-            font-size: 12px;
-            color: #cbd5e1;
-            text-transform: uppercase;
-            letter-spacing: .13em;
-            margin: 0 0 11px
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px
-        }
-
-        label {
-            display: block;
-            color: #cbd5e1;
-            font-size: 12px;
-            margin-bottom: 5px
-        }
-
-        input[type=number],
-        select {
-            width: 100%;
-            background: #0f172a;
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            padding: 9px;
-            color: white;
-            font-size: 14px
-        }
-
-        small,
-        .hint {
-            color: var(--muted);
-            font-size: 11px
-        }
-
-        .presets {
-            display: flex;
-            gap: 7px;
-            flex-wrap: wrap;
-            margin-top: 12px
-        }
-
-        .presets button {
-            font-size: 12px;
-            padding: 7px 10px
-        }
-
-        .toggles {
-            display: grid;
-            gap: 10px
-        }
-
-        .toggle {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            color: #e2e8f0
-        }
-
-        .toggle input {
-            width: 17px;
-            height: 17px;
-            accent-color: var(--gold)
-        }
-
-        .hint {
-            line-height: 1.5
-        }
-
-        .footer {
-            color: #64748b;
-            text-align: center;
-            font-size: 10px;
-            margin: 14px 0 2px
-        }
-
-        @media(max-width:300px) {
-            body {
-                padding: 10px
-            }
-
-            .time {
-                font-size: 22px
-            }
-
-            .buttons {
-                grid-template-columns: 1fr 1fr
-            }
-
-            .buttons .primary {
-                grid-column: span 2
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <title>Pomodoro Controls</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101722;--card:#192436;--line:#344258;--cyan:#66e7f7;--gold:#f7c85b;--purple:#b09cff}
+    *{box-sizing:border-box}
+    body{margin:0;padding:10px;background:var(--bg);color:#f8fafc;font:12px/1.4 Segoe UI,Arial,sans-serif}
+    header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+    h1{margin:0;font-size:15px}
+    #connection{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
+    .card{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:10px;margin-bottom:8px}
+    .timer-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #mode{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.12em}
+    #session{color:#9fb1c3;font-size:10px;margin-top:2px}
+    #time{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
+    .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+    .row.four{grid-template-columns:repeat(4,1fr)}
+    button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:#26364b;color:#f8fafc;font-weight:750;font-size:11px;cursor:pointer}
+    button:hover{filter:brightness(1.15)}
+    button.primary{background:var(--gold);border-color:var(--gold);color:#171717}
+    button.cyan{border-color:#287e88;color:var(--cyan)}
+    button.purple{border-color:#6550a4;color:#c4b5fd}
+    button.active{border-color:var(--cyan);color:var(--cyan);background:#203849}
+    h2{margin:0 0 8px;color:#cbd5e1;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+    .settings{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+    .duration label,.schedule label{display:block;color:#cbd5e1;font-size:11px;margin-bottom:4px}
+    .duration-controls{display:grid;grid-template-columns:1fr 92px;gap:5px}
+    input[type=number],select{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;background:#0e1725;color:white;padding:6px;font:inherit}
+    input[type=number]{text-align:center}
+    input[type=checkbox]{accent-color:#66e7f7;width:15px;height:15px}
+    .option{display:flex;align-items:center;gap:6px;color:#cbd5e1;font-size:11px}
+    .hint{margin:7px 0 0;color:#91a0b5;font-size:10px;line-height:1.45}
+    .divider{height:1px;background:var(--line);margin:9px 0}
+    @media(max-width:270px){body{padding:7px}.row{grid-template-columns:1fr 1fr}.row .primary{grid-column:span 2}.settings{grid-template-columns:1fr}}
+  </style>
 </head>
-
 <body>
-    <header>
-        <h1>◷ Pomodoro Controls</h1><span class="status" id="connection">READY</span>
-    </header>
-    <section class="card">
-        <div class="now">
-            <div>
-                <div class="mode" id="mode">FOCUS</div>
-                <div class="session" id="session">Session 1 · Paused</div>
-            </div>
-            <div class="time" id="time">25:00</div>
-        </div>
-        <div class="buttons"><button class="primary" id="start">▶ START</button><button id="reset">↺
-                RESET</button><button class="cyan" id="skip">SKIP ↠</button></div>
-    </section>
-    <section class="card">
-        <h2>Timer settings · seconds or minutes</h2>
-        <div class="grid">
-            <div><label for="focus">Focus timer duration</label><input id="focus" type="number" min="0.1" max="5940" step="0.1" value="25"></div>
-            <div><label for="focusUnit">Focus timer unit</label><select id="focusUnit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div>
-            <div><label for="short">Short break timer duration</label><input id="short" type="number" min="0.1" max="5940" step="0.1" value="5"></div>
-            <div><label for="shortUnit">Short break timer unit</label><select id="shortUnit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div>
-            <div><label for="long">Long break timer duration</label><input id="long" type="number" min="0.1" max="5940" step="0.1" value="15"></div>
-            <div><label for="longUnit">Long break timer unit</label><select id="longUnit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div>
-            <div><label for="every">Break schedule: after every</label><input id="every" type="number" min="1" max="20"
-                    value="4"><small>Focus sessions</small></div>
-        </div>
-        <p class="hint">Choose Seconds or Minutes separately for each timer. 0.1 seconds is 100 ms.</p>
-        <div class="presets"><button data-preset="1,1,1" data-unit="seconds">1 sec / 1 sec / 1 sec</button><button data-preset="5,5,5" data-unit="seconds">5 sec / 5 sec / 5 sec</button><button data-preset="25,5,15" data-unit="minutes">25 min / 5 min / 15 min</button></div>
-        <button id="apply" type="button" class="purple" style="width:100%;margin-top:10px">APPLY SETTINGS</button>
-        <p class="hint" id="settingsStatus" aria-live="polite"></p>
-    </section>
-    <section class="card">
-        <h2>Automation</h2>
-        <div class="toggles">
-            <label class="toggle">Automatically switch sessions <input id="autoSwitch" type="checkbox" checked></label>
-            <label class="toggle">Auto-start next session <input id="autoStart" type="checkbox"></label>
-        </div>
-        <p class="hint">Pomodoro cycle: focus → short break, with a long break after every fourth completed focus by default. Automatic switching and start are enabled by default; toggle either off to pause between sessions.</p>
-    </section>
-    <section class="card">
-        <h2>Completion bell</h2>
-        <p class="hint" id="localBellStatus">The bell rings when a session ends. Start unlocks audio; use the test button to check it now.</p>
-        <button id="testBell" type="button" class="cyan" style="width:100%;margin-top:8px">TEST BELL</button>
-    </section>
-    <section class="card">
-        <h2>Quick mode</h2>
-        <div class="buttons"><button class="cyan" id="focusMode">FOCUS</button><button
-                id="shortMode">SHORT</button><button class="purple" id="longMode">LONG</button></div>
-    </section>
-    <p class="hint">Shortcuts: Space = start/pause · R = reset · N = skip · F = focus · B = short break · L = long
-        break.</p>
-    <div class="footer">CLOCK AND CONTROLS ARE SEPARATE</div>
-    <script>
-        (() => {
-            const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3', base = {mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4, focusSec: null, shortSec: null, longSec: null, focusUnit: 'minutes', shortUnit: 'minutes', longUnit: 'minutes', session: 1, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: true, pomodoroFlowVersion: 1, settingsAckStamp: null, completionAt: null};
-            let s = {...base}, lastSettings = null, lastCompletionAt = null, audioContext = null; const $ = id => document.getElementById(id);
-            const read = () => {try {return JSON.parse(localStorage.getItem(SK)) || null} catch (e) {return null} };
-            function send(action, extra = {}) {const stamp = Date.now(); localStorage.setItem(CK, JSON.stringify({action, ...extra, stamp})); return stamp}
-            function unlockLocalBell() {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) {$('localBellStatus').textContent = 'Completion sound is not supported in this browser.'; return}
-                try {
-                    if (!audioContext) audioContext = new AudioContextClass();
-                    audioContext.resume().then(() => {
-                        $('localBellStatus').textContent = audioContext.state === 'running' ? 'Local completion bell is ready.' : 'Press START again to enable the local bell.';
-                        if (audioContext.state !== 'running') console.error('The local audio context remains suspended.');
-                    }).catch(error => {
-                        $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
-                        console.error('Could not enable the local completion bell.', error);
-                    });
-                } catch (error) {
-                    $('localBellStatus').textContent = 'Local bell could not be enabled. Press START to retry.';
-                    console.error('Could not create audio for the local completion bell.', error);
-                }
-            }
-            function ringBell() {
-                if (!audioContext) return;
-                const play = () => {
-                    if (audioContext.state !== 'running') {
-                        $('localBellStatus').textContent = 'Local bell is suspended. Press START to enable it.';
-                        return;
-                    }
-                    const now = audioContext.currentTime;
-                    const bellDuration = 2;
-                    [880, 1174, 1568].forEach((frequency, index) => {
-                        const start = now + (index === 0 ? 0 : 0.04);
-                        const oscillator = audioContext.createOscillator();
-                        const gain = audioContext.createGain();
-                        oscillator.type = 'sine';
-                        oscillator.frequency.setValueAtTime(frequency, start);
-                        gain.gain.setValueAtTime(0.0001, start);
-                        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
-                        gain.gain.setValueAtTime(0.12, start + 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + bellDuration);
-                        oscillator.connect(gain);
-                        gain.connect(audioContext.destination);
-                        oscillator.start(start);
-                        oscillator.stop(now + bellDuration + 0.02);
-                    });
-                    $('localBellStatus').textContent = 'Bell played for 2 seconds.';
-                };
-                if (audioContext.state === 'running') play();
-                else audioContext.resume().then(play).catch(error => {
-                    $('localBellStatus').textContent = 'Local bell could not play. Press START to retry.';
-                    console.error('Could not play the local completion bell.', error);
-                });
-            }
-            function fmt(n) {n = Math.max(0, n); let h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), x = n % 60; return h ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`}
-            function render() {
-                let rem = s.running && s.endAt ? Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) : s.remaining;
-                $('time').textContent = fmt(rem); $('mode').textContent = s.mode === 'focus' ? 'FOCUS' : s.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK';
-                $('session').textContent = `Session ${s.session} · ${s.running ? 'Running' : 'Paused'}`; $('start').textContent = s.running ? 'Ⅱ PAUSE' : '▶ START'; $('connection').textContent = 'SYNCED';
-                if (!lastSettings || s.focusUnit !== lastSettings.focusUnit) $('focusUnit').value = s.focusUnit || 'minutes';
-                if (!lastSettings || s.shortUnit !== lastSettings.shortUnit) $('shortUnit').value = s.shortUnit || 'minutes';
-                if (!lastSettings || s.longUnit !== lastSettings.longUnit) $('longUnit').value = s.longUnit || 'minutes';
-                if (!lastSettings || s.focusSec !== lastSettings.focusSec || s.focusMin !== lastSettings.focusMin) $('focus').value = (s.focusUnit === 'seconds' ? s.focusSec : s.focusMin) ?? s.focusMin;
-                if (!lastSettings || s.shortSec !== lastSettings.shortSec || s.shortMin !== lastSettings.shortMin) $('short').value = (s.shortUnit === 'seconds' ? s.shortSec : s.shortMin) ?? s.shortMin;
-                if (!lastSettings || s.longSec !== lastSettings.longSec || s.longMin !== lastSettings.longMin) $('long').value = (s.longUnit === 'seconds' ? s.longSec : s.longMin) ?? s.longMin;
-                if (!lastSettings || s.longEvery !== lastSettings.longEvery) $('every').value = s.longEvery;
-                if (!lastSettings || s.autoSwitch !== lastSettings.autoSwitch) $('autoSwitch').checked = s.autoSwitch;
-                if (!lastSettings || s.autoStart !== lastSettings.autoStart) $('autoStart').checked = s.autoStart;
-                lastSettings = {focusMin: s.focusMin, shortMin: s.shortMin, longMin: s.longMin, longEvery: s.longEvery, focusSec: s.focusSec, shortSec: s.shortSec, longSec: s.longSec, focusUnit: s.focusUnit, shortUnit: s.shortUnit, longUnit: s.longUnit, autoSwitch: s.autoSwitch, autoStart: s.autoStart};
-            }
-            function receiveState(v) {
-                if (!v) return;
-                const next = {...base, ...v};
-                if (next.completionAt !== null && next.completionAt !== lastCompletionAt) ringBell();
-                lastCompletionAt = next.completionAt;
-                s = next; render();
-            }
-            function apply() {
-                let a = {
-                    longEvery: +$('every').value,
-                    focusUnit: $('focusUnit').value,
-                    shortUnit: $('shortUnit').value,
-                    longUnit: $('longUnit').value,
-                    focusSec: $('focusUnit').value === 'seconds' ? +$('focus').value : s.focusSec,
-                    shortSec: $('shortUnit').value === 'seconds' ? +$('short').value : s.shortSec,
-                    longSec: $('longUnit').value === 'seconds' ? +$('long').value : s.longSec,
-                    focusMin: $('focusUnit').value === 'minutes' ? +$('focus').value : (s.focusMin || 25),
-                    shortMin: $('shortUnit').value === 'minutes' ? +$('short').value : (s.shortMin || 5),
-                    longMin: $('longUnit').value === 'minutes' ? +$('long').value : (s.longMin || 15),
-                    autoSwitch: $('autoSwitch').checked, autoStart: $('autoStart').checked
-                };
-                if (!Number.isFinite(a.longEvery) || a.longEvery < 1) {alert('Enter a valid long break every value of at least 1.'); return }
-                const durations = [a.focusSec ?? a.focusMin, a.shortSec ?? a.shortMin, a.longSec ?? a.longMin];
-                if (durations.some(v => !Number.isFinite(v) || v < 0.1)) {alert('Enter a duration of at least 0.1 in the selected unit.'); return }
-                const stamp = send('settings', {settings: a});
-                $('settingsStatus').textContent = 'Waiting for the clock to apply settings…';
-                setTimeout(() => {
-                    const latest = read();
-                    if (latest && latest.settingsAckStamp === stamp) {
-                        $('settingsStatus').textContent = 'Settings applied to the clock.';
-                    } else {
-                        $('settingsStatus').textContent = 'Clock did not confirm. Refresh the clock page or OBS Browser Source, then apply again.';
-                    }
-                }, 1500);
-            }
-            $('start').onclick = () => {unlockLocalBell(); send(s.running ? 'pause' : 'start')}; $('reset').onclick = () => send('reset'); $('skip').onclick = () => send('skip');
-            $('testBell').onclick = () => {unlockLocalBell(); ringBell()};
-            $('apply').addEventListener('click', apply);
-            $('autoSwitch').onchange = () => send('settings', {settings: {autoSwitch: $('autoSwitch').checked}});
-            $('autoStart').onchange = () => send('settings', {settings: {autoStart: $('autoStart').checked}});
-            $('focusMode').onclick = () => send('mode', {mode: 'focus'}); $('shortMode').onclick = () => send('mode', {mode: 'short'}); $('longMode').onclick = () => send('mode', {mode: 'long'});
-            document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
-                let [f, sh, l] = b.dataset.preset.split(',').map(Number);
-                $('focus').value = f; $('short').value = sh; $('long').value = l;
-                $('focusUnit').value = b.dataset.unit;
-                $('shortUnit').value = b.dataset.unit;
-                $('longUnit').value = b.dataset.unit;
-                apply();
-            });
-            window.addEventListener('storage', e => {if (e.key === SK) receiveState(read())});
-            let v = read();
-            if (v) {
-                if (v.pomodoroFlowVersion !== 1) {
-                    v.autoSwitch = true;
-                    v.autoStart = true;
-                    v.pomodoroFlowVersion = 1;
-                    localStorage.setItem(SK, JSON.stringify(v));
-                }
-                s = {...base, ...v};
-            } else localStorage.setItem(SK, JSON.stringify(s));
-            lastCompletionAt = s.completionAt; render();
-            setInterval(() => receiveState(read()), 300);
-            document.addEventListener('keydown', e => {
-                if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return; let k = e.key.toLowerCase();
-                if (k === ' ') {e.preventDefault(); unlockLocalBell(); send(s.running ? 'pause' : 'start')} if (k === 'r') send('reset'); if (k === 'n') send('skip');
-                if (k === 'f') send('mode', {mode: 'focus'}); if (k === 'b') send('mode', {mode: 'short'}); if (k === 'l') send('mode', {mode: 'long'})
-            });
-        })();
-    </script>
+  <header><h1>Pomodoro Controls</h1><span id="connection">WAITING</span></header>
+  <section class="card" aria-label="Timer controls">
+    <div class="timer-row"><div><div id="mode">FOCUS</div><div id="session">Session 1 · Paused</div></div><div id="time">25:00</div></div>
+    <div class="row"><button class="primary" id="start" type="button">▶ START</button><button id="reset" type="button">RESET</button><button class="cyan" id="skip" type="button">SKIP SESSION</button></div>
+    <div class="row four"><button type="button" data-add="-300">−5 MIN</button><button type="button" data-add="-60">−1 MIN</button><button type="button" data-add="60">+1 MIN</button><button type="button" data-add="300">+5 MIN</button></div>
+  </section>
+  <section class="card">
+    <h2>Session lengths · choose seconds or minutes</h2>
+    <div class="settings">
+      <div class="duration"><label for="focus">Focus timer</label><div class="duration-controls"><input id="focus" type="number" min="0.1" max="5940" step="0.1" value="25"><select id="focusUnit" aria-label="Focus timer unit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div></div>
+      <div class="duration"><label for="short">Short break timer</label><div class="duration-controls"><input id="short" type="number" min="0.1" max="5940" step="0.1" value="5"><select id="shortUnit" aria-label="Short break timer unit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div></div>
+      <div class="duration"><label for="long">Long break timer</label><div class="duration-controls"><input id="long" type="number" min="0.1" max="5940" step="0.1" value="15"><select id="longUnit" aria-label="Long break timer unit"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></div></div>
+      <div class="schedule"><label for="longEvery">Long break after every</label><input id="longEvery" type="number" min="1" max="20" step="1" value="4"><p class="hint">Completed focus sessions</p></div>
+    </div>
+    <p class="hint">Standard cycle: focus → short break; a long break follows every fourth completed focus. Auto-start and auto-switch are on by default. 0.1 seconds is 100 ms.</p>
+    <div class="row"><button type="button" data-preset="1,1,1" data-unit="seconds">1 SEC TEST</button><button type="button" data-preset="5,5,5" data-unit="seconds">5 SEC TEST</button><button type="button" data-preset="25,5,15" data-unit="minutes">25 / 5 / 15 MIN</button></div>
+    <div class="row"><button class="purple" id="apply" type="button">APPLY SETTINGS</button><button id="bell" type="button">TEST BELL</button><button id="mute" type="button">SOUND ON</button></div>
+    <p class="hint" id="settingsStatus" aria-live="polite"></p>
+    <p class="hint" id="localBellStatus" aria-live="polite">Bell rings when a session ends. Start unlocks sound; Test Bell checks it now.</p>
+  </section>
+  <section class="card">
+    <h2>Automation</h2>
+    <div class="settings">
+      <label class="option"><input id="autoSwitch" type="checkbox" checked> Auto-switch sessions</label>
+      <label class="option"><input id="autoStart" type="checkbox" checked> Auto-start next session</label>
+    </div>
+    <p class="hint">Leave both on for an automatic Pomodoro cycle. Turn them off to pause between sessions.</p>
+  </section>
+  <section class="card">
+    <h2>Quick mode</h2>
+    <div class="row"><button class="cyan" id="focusMode" type="button">FOCUS</button><button id="shortMode" type="button">SHORT BREAK</button><button class="purple" id="longMode" type="button">LONG BREAK</button></div>
+  </section>
+  <p class="hint">Shortcuts: Space = start/pause · R = reset · N = skip · F = focus · B = short break · L = long break.</p>
+  <script>
+    (() => {
+      'use strict';
+      const SK = 'pomodoro_obs_state_v3', CK = 'pomodoro_obs_command_v3';
+      const base = {
+        mode: 'focus', focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4,
+        focusSec: null, shortSec: null, longSec: null,
+        focusUnit: 'minutes', shortUnit: 'minutes', longUnit: 'minutes',
+        session: 1, completed: 0, remaining: 1500, running: false, endAt: null,
+        autoSwitch: true, autoStart: true, pomodoroFlowVersion: 1, settingsAckStamp: null,
+        completionAt: null, soundOn: true
+      };
+      let state = {...base}, lastSettings = null, lastCompletionAt = null, audioContext = null;
+      const $ = id => document.getElementById(id);
+      const read = () => {
+        try {return JSON.parse(localStorage.getItem(SK) || 'null')} catch (error) {
+          console.error('Could not read Pomodoro state.', error);
+          return null;
+        }
+      };
+      function send(action, extra = {}) {
+        const stamp = Date.now();
+        localStorage.setItem(CK, JSON.stringify({action, ...extra, stamp}));
+        return stamp;
+      }
+      function unlockLocalBell() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          $('localBellStatus').textContent = 'Audio is not supported in this browser.';
+          return;
+        }
+        try {
+          if (!audioContext) audioContext = new AudioContextClass();
+          audioContext.resume().then(() => {
+            $('localBellStatus').textContent = audioContext.state === 'running' ? 'Local bell ready.' : 'Press Start again to enable sound.';
+          }).catch(error => {
+            $('localBellStatus').textContent = 'Could not enable local bell. Press Start to retry.';
+            console.error('Could not enable the local completion bell.', error);
+          });
+        } catch (error) {
+          $('localBellStatus').textContent = 'Could not create local bell audio.';
+          console.error('Could not create audio for the local completion bell.', error);
+        }
+      }
+      function ringBell(force = false) {
+        if (!audioContext || (!force && state.soundOn === false)) return;
+        const play = () => {
+          if (audioContext.state !== 'running') {
+            $('localBellStatus').textContent = 'Local bell is suspended. Press Start to enable it.';
+            return;
+          }
+          const now = audioContext.currentTime, duration = 2;
+          [880, 1174, 1568].forEach((frequency, index) => {
+            const start = now + (index === 0 ? 0 : 0.04);
+            const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.setValueAtTime(0.12, start + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            oscillator.connect(gain); gain.connect(audioContext.destination);
+            oscillator.start(start); oscillator.stop(now + duration + 0.02);
+          });
+          $('localBellStatus').textContent = 'Bell played for 2 seconds.';
+        };
+        if (audioContext.state === 'running') play();
+        else audioContext.resume().then(play).catch(error => {
+          $('localBellStatus').textContent = 'Local bell could not play. Press Start to retry.';
+          console.error('Could not play the local completion bell.', error);
+        });
+      }
+      function remaining() {
+        return state.running && Number.isFinite(Number(state.endAt))
+          ? Math.max(0, Math.ceil((Number(state.endAt) - Date.now()) / 1000))
+          : Math.max(0, Number(state.remaining) || 0);
+      }
+      function formatTime(seconds) {
+        seconds = Math.max(0, Math.ceil(seconds));
+        const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), secs = seconds % 60;
+        const mm = String(minutes).padStart(2, '0'), ss = String(secs).padStart(2, '0');
+        return hours ? `${String(hours).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+      function render() {
+        $('connection').textContent = 'SYNCED';
+        $('time').textContent = formatTime(remaining());
+        $('mode').textContent = state.mode === 'focus' ? 'FOCUS' : state.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK';
+        $('session').textContent = `Session ${state.session || 1} · ${state.running ? 'Running' : 'Paused'}`;
+        $('start').textContent = state.running ? 'Ⅱ PAUSE' : '▶ START';
+        if (!lastSettings || state.soundOn !== lastSettings.soundOn) {
+          $('mute').textContent = state.soundOn === false ? 'SOUND OFF' : 'SOUND ON';
+          $('mute').classList.toggle('active', state.soundOn === false);
+        }
+        if (!lastSettings || state.focusMin !== lastSettings.focusMin || state.focusSec !== lastSettings.focusSec || state.focusUnit !== lastSettings.focusUnit) {
+          $('focus').value = (state.focusUnit === 'seconds' ? state.focusSec : state.focusMin) ?? state.focusMin;
+          $('focusUnit').value = state.focusUnit || 'minutes';
+        }
+        if (!lastSettings || state.shortMin !== lastSettings.shortMin || state.shortSec !== lastSettings.shortSec || state.shortUnit !== lastSettings.shortUnit) {
+          $('short').value = (state.shortUnit === 'seconds' ? state.shortSec : state.shortMin) ?? state.shortMin;
+          $('shortUnit').value = state.shortUnit || 'minutes';
+        }
+        if (!lastSettings || state.longMin !== lastSettings.longMin || state.longSec !== lastSettings.longSec || state.longUnit !== lastSettings.longUnit) {
+          $('long').value = (state.longUnit === 'seconds' ? state.longSec : state.longMin) ?? state.longMin;
+          $('longUnit').value = state.longUnit || 'minutes';
+        }
+        if (!lastSettings || state.longEvery !== lastSettings.longEvery) $('longEvery').value = state.longEvery || 4;
+        if (!lastSettings || state.autoSwitch !== lastSettings.autoSwitch) $('autoSwitch').checked = state.autoSwitch !== false;
+        if (!lastSettings || state.autoStart !== lastSettings.autoStart) $('autoStart').checked = state.autoStart === true;
+        lastSettings = {
+          focusMin: state.focusMin, shortMin: state.shortMin, longMin: state.longMin,
+          focusSec: state.focusSec, shortSec: state.shortSec, longSec: state.longSec,
+          focusUnit: state.focusUnit, shortUnit: state.shortUnit, longUnit: state.longUnit,
+          longEvery: state.longEvery, autoSwitch: state.autoSwitch, autoStart: state.autoStart,
+          soundOn: state.soundOn
+        };
+      }
+      function receiveState(value) {
+        if (!value) return;
+        const next = {...base, ...value};
+        if (next.completionAt !== null && next.completionAt !== lastCompletionAt) ringBell();
+        lastCompletionAt = next.completionAt;
+        state = next;
+        render();
+      }
+      function applySettings() {
+        const values = {
+          focus: Number($('focus').value), short: Number($('short').value), long: Number($('long').value),
+          longEvery: Number($('longEvery').value)
+        };
+        if ([values.focus, values.short, values.long].some(value => !Number.isFinite(value) || value < 0.1) ||
+            !Number.isFinite(values.longEvery) || values.longEvery < 1) {
+          $('settingsStatus').textContent = 'Enter durations of at least 0.1 and a break interval of at least 1.';
+          return;
+        }
+        const settings = {
+          longEvery: Math.min(20, Math.round(values.longEvery)),
+          focusUnit: $('focusUnit').value, shortUnit: $('shortUnit').value, longUnit: $('longUnit').value,
+          focusSec: $('focusUnit').value === 'seconds' ? values.focus : state.focusSec,
+          shortSec: $('shortUnit').value === 'seconds' ? values.short : state.shortSec,
+          longSec: $('longUnit').value === 'seconds' ? values.long : state.longSec,
+          focusMin: $('focusUnit').value === 'minutes' ? values.focus : (state.focusMin || 25),
+          shortMin: $('shortUnit').value === 'minutes' ? values.short : (state.shortMin || 5),
+          longMin: $('longUnit').value === 'minutes' ? values.long : (state.longMin || 15),
+          autoSwitch: $('autoSwitch').checked || $('autoStart').checked,
+          autoStart: $('autoStart').checked,
+          soundOn: state.soundOn !== false
+        };
+        $('autoSwitch').checked = settings.autoSwitch;
+        const stamp = send('settings', {settings});
+        $('settingsStatus').textContent = 'Waiting for clock confirmation…';
+        setTimeout(() => {
+          const latest = read();
+          $('settingsStatus').textContent = latest && latest.settingsAckStamp === stamp
+            ? 'Settings applied to the clock.'
+            : 'Clock did not confirm. Refresh the clock page or OBS source, then apply again.';
+        }, 1500);
+      }
+      $('start').onclick = () => {unlockLocalBell(); send(state.running ? 'pause' : 'start')};
+      $('reset').onclick = () => send('reset');
+      $('skip').onclick = () => send('skip');
+      document.querySelectorAll('[data-add]').forEach(button => button.onclick = () => send('adjust', {seconds: Number(button.dataset.add)}));
+      $('apply').onclick = applySettings;
+      $('bell').onclick = () => {
+        unlockLocalBell();
+        ringBell(true);
+        send('testBell');
+      };
+      $('mute').onclick = () => send('settings', {settings: {soundOn: !(state.soundOn !== false)}});
+      $('autoSwitch').onchange = () => {
+        if (!$('autoSwitch').checked) $('autoStart').checked = false;
+        send('settings', {settings: {autoSwitch: $('autoSwitch').checked, autoStart: $('autoStart').checked}});
+      };
+      $('autoStart').onchange = () => {
+        if ($('autoStart').checked) $('autoSwitch').checked = true;
+        send('settings', {settings: {autoStart: $('autoStart').checked, autoSwitch: $('autoSwitch').checked}});
+      };
+      $('focusMode').onclick = () => send('mode', {mode: 'focus'});
+      $('shortMode').onclick = () => send('mode', {mode: 'short'});
+      $('longMode').onclick = () => send('mode', {mode: 'long'});
+      document.querySelectorAll('[data-preset]').forEach(button => button.onclick = () => {
+        const [focus, short, long] = button.dataset.preset.split(',').map(Number);
+        $('focus').value = focus; $('short').value = short; $('long').value = long;
+        $('focusUnit').value = button.dataset.unit;
+        $('shortUnit').value = button.dataset.unit;
+        $('longUnit').value = button.dataset.unit;
+        applySettings();
+      });
+      ['focus', 'short', 'long', 'focusUnit', 'shortUnit', 'longUnit', 'longEvery'].forEach(id => {
+        $(id).addEventListener('input', () => {$('settingsStatus').textContent = 'Unsaved changes.'});
+        $(id).addEventListener('change', () => {$('settingsStatus').textContent = 'Unsaved changes.'});
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === SK) receiveState(read());
+      });
+      let saved = read();
+      if (saved) {
+        if (saved.pomodoroFlowVersion !== 1) {
+          saved.autoSwitch = true;
+          saved.autoStart = true;
+          saved.pomodoroFlowVersion = 1;
+          localStorage.setItem(SK, JSON.stringify(saved));
+        }
+        state = {...base, ...saved};
+      } else {
+        localStorage.setItem(SK, JSON.stringify(state));
+      }
+      lastCompletionAt = state.completionAt;
+      render();
+      setInterval(() => receiveState(read()), 300);
+      document.addEventListener('keydown', event => {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const key = event.key.toLowerCase();
+        if (key === ' ') {event.preventDefault(); unlockLocalBell(); send(state.running ? 'pause' : 'start')}
+        if (key === 'r') send('reset');
+        if (key === 'n') send('skip');
+        if (key === 'f') send('mode', {mode: 'focus'});
+        if (key === 'b') send('mode', {mode: 'short'});
+        if (key === 'l') send('mode', {mode: 'long'});
+      });
+    })();
+  </script>
 </body>
-
 </html>

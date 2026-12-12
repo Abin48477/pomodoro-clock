@@ -387,7 +387,7 @@
         focusUnit: 'minutes', shortUnit: 'minutes', longUnit: 'minutes',
         session: 1, completed: 0, remaining: 1500, running: false, endAt: null, autoSwitch: true, autoStart: true,
         pomodoroFlowVersion: 1,
-        completionAt: null, settingsAckStamp: null
+        completionAt: null, settingsAckStamp: null, soundOn: true
       };
       let state = {...defaults};
       let lastCommand = localStorage.getItem(COMMAND_KEY);
@@ -457,8 +457,8 @@
         const ratio = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
         progress.style.strokeDashoffset = String(circumference * (1 - ratio));
       }
-      function playBell() {
-        if (!audioContext) return;
+      function playBell(force = false) {
+        if (!audioContext || (!force && state.soundOn === false)) return;
         const play = () => {
           if (audioContext.state !== 'running') {
             soundEnable.textContent = '🔔 Stream bell suspended — click to enable';
@@ -506,6 +506,7 @@
             if (audioContext.state === 'running') {
               soundEnable.textContent = '🔔 Stream bell enabled';
               soundEnable.setAttribute('aria-pressed', 'true');
+              playBell(true);
             } else {
               soundEnable.textContent = '🔔 Stream bell suspended — click to retry';
               console.error('The stream audio context remains suspended.');
@@ -558,7 +559,7 @@
         }
         state.running = false; state.endAt = null; state.remaining = secondsFor(state.mode);
         completionHandled = false;
-        status.textContent = state.mode === 'focus' ? 'READY FOR THE NEXT FOCUS' : 'TIME TO RECHARGE';
+        status.textContent = state.autoStart ? 'SESSION IN PROGRESS' : state.mode === 'focus' ? 'READY FOR THE NEXT FOCUS' : 'TIME TO RECHARGE';
         if (state.autoStart) {
           state.running = true; state.endAt = Date.now() + state.remaining * 1000;
           interval = setInterval(tick, 200);
@@ -570,7 +571,8 @@
         state.completionAt = Date.now(); checkForCompletionBell();
         status.textContent = 'SESSION COMPLETE ✦';
         stage.classList.remove('completion-flash'); void stage.offsetWidth; stage.classList.add('completion-flash');
-        if (state.autoSwitch) nextMode(); else stopInterval();
+        // Auto-start always advances through focus and break sessions before starting the next one.
+        if (state.autoSwitch || state.autoStart) nextMode(); else stopInterval();
         render(); saveState();
       }
       function tick() {
@@ -583,6 +585,7 @@
       }
       function applySettings(settings) {
         if (!settings || typeof settings !== 'object') return;
+        const previousDuration = secondsFor();
         ['focusMin', 'shortMin', 'longMin', 'longEvery'].forEach(k => {
           if (settings[k] !== null && settings[k] !== '' && Number.isFinite(Number(settings[k]))) {
             state[k] = k === 'longEvery'
@@ -597,9 +600,12 @@
         ['focusUnit', 'shortUnit', 'longUnit'].forEach(k => {
           if (settings[k] === 'minutes' || settings[k] === 'seconds') state[k] = settings[k];
         });
-        ['autoSwitch', 'autoStart'].forEach(k => {if (typeof settings[k] === 'boolean') state[k] = settings[k]});
-        state.remaining = secondsFor();
-        if (state.running) state.endAt = Date.now() + state.remaining * 1000;
+        ['autoSwitch', 'autoStart', 'soundOn'].forEach(k => {if (typeof settings[k] === 'boolean') state[k] = settings[k]});
+        const updatedDuration = secondsFor();
+        if (updatedDuration !== previousDuration) {
+          state.remaining = updatedDuration;
+          if (state.running) state.endAt = Date.now() + state.remaining * 1000;
+        }
         render(); saveState();
       }
       function handleCommand(command) {
@@ -616,6 +622,22 @@
             state.settingsAckStamp = command.stamp;
             applySettings(command.settings);
             break;
+          case 'adjust': {
+            const delta = Number(command.seconds);
+            if (Number.isFinite(delta)) {
+              const next = Math.max(0, Math.min(359999, currentRemaining() + Number(delta)));
+              if (state.running) state.endAt = Date.now() + next * 1000;
+              state.remaining = next; render(); saveState();
+            }
+            break;
+          }
+          case 'testBell':
+            playBell(true);
+            break;
+          case 'testBell': {
+            if (audioContext) playBell(true);
+            break;
+          }
         }
       }
       function receiveCommand(raw) {
