@@ -24,8 +24,8 @@ SETUP
    Click Apply, then drag the dock beside Audio Mixer or Media Sources.
 6. Control the clock from the dock. The overlay shows the premium 3D clock only.
 
-AUTOMATION
-In the controls dock, enable both "Automatically switch sessions" and "Auto-start next session" to keep focus and break sessions running without manual input. These toggles apply immediately; timer duration changes still require APPLY SETTINGS.
+POMODORO CYCLE
+The default cycle is 25 minutes of focus, a 5-minute short break after each focus, and a 15-minute long break after every fourth completed focus. Automatic switching and auto-start are enabled by default, so the full cycle continues after you press START. Turn either automation toggle off to pause between sessions. Timer duration changes still require APPLY SETTINGS.
 
 COMPLETION BELL
 The controls dock rings locally when a timer completes; press START once to enable browser audio. For the stream, use OBS Browser Source > Interact and click "Enable stream bell" once after loading the clock. With "Control audio via OBS" enabled, both bells ring automatically when a focus or break session ends.
